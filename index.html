@@ -15,8 +15,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="LogicLab" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" id="appleTouchIconLink" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" id="appFaviconLink" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" id="appFaviconPngLink" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
   <style>
     :root {
       --bg: #FFFFFF;
@@ -198,6 +199,21 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-logo {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: block;
+      border-radius: 5.5px;
+      filter: drop-shadow(0 1px 1.5px rgba(7, 43, 115, 0.16));
     }
 
     #paletteToggleBtn {
@@ -1631,7 +1647,67 @@
     <header id="topBar">
       <div class="brand">
         <button id="paletteToggleBtn" type="button">パーツ</button>
-        <span>LogicLab</span>
+        <span class="brand-title">
+          <svg class="brand-logo" width="24" height="24" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="hdrBg" x1="44" y1="16" x2="468" y2="496" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4EB3FF"/>
+                <stop offset="46%" stop-color="#0E66E6"/>
+                <stop offset="100%" stop-color="#072B73"/>
+              </linearGradient>
+              <radialGradient id="hdrGlowTop" cx="0.22" cy="0.16" r="0.72">
+                <stop offset="0%" stop-color="#C2EBFF" stop-opacity="0.46"/>
+                <stop offset="55%" stop-color="#60B6FF" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#0D64E0" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="hdrGlowBottom" cx="0.84" cy="0.86" r="0.54">
+                <stop offset="0%" stop-color="#58C2FF" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#072B73" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hdrGlassSheen" x1="110" y1="0" x2="360" y2="330" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+                <stop offset="58%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="hdrGlassRim" x1="64" y1="24" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+                <stop offset="45%" stop-color="#B8E1FF" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.40"/>
+              </linearGradient>
+              <linearGradient id="hdrGateFill" x1="246" y1="144" x2="246" y2="368" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#E4F1FF"/>
+              </linearGradient>
+              <linearGradient id="hdrTextGrad" x1="232" y1="200" x2="232" y2="312" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0C58D0"/>
+                <stop offset="100%" stop-color="#072E7A"/>
+              </linearGradient>
+              <filter id="hdrDrop" x="48" y="124" width="416" height="284" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#031742" flood-opacity="0.32"/>
+              </filter>
+              <clipPath id="hdrSquircleClip">
+                <rect x="0" y="0" width="512" height="512" rx="116"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#hdrSquircleClip)">
+              <rect x="0" y="0" width="512" height="512" fill="url(#hdrBg)"/>
+              <rect x="0" y="0" width="512" height="512" fill="url(#hdrGlowTop)"/>
+              <rect x="0" y="0" width="512" height="512" fill="url(#hdrGlowBottom)"/>
+              <rect x="0" y="0" width="512" height="512" fill="url(#hdrGlassSheen)"/>
+              <rect x="3" y="3" width="506" height="506" rx="113" stroke="url(#hdrGlassRim)" stroke-width="6"/>
+            </g>
+            <g filter="url(#hdrDrop)">
+              <path d="M78 200 H138 M78 312 H138 M354 256 H434" stroke="#F5FAFF" stroke-width="24" stroke-linecap="round"/>
+              <path d="M134 144 H246 A112 112 0 0 1 246 368 H134 Z" fill="url(#hdrGateFill)"/>
+              <path d="M138 148 H246 A108 108 0 0 1 246 364 H138 Z" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4"/>
+            </g>
+            <g fill="url(#hdrTextGrad)">
+              <path d="M168 200 H192 V288 H224 V312 H168 Z"/>
+              <path d="M240 200 H264 V288 H296 V312 H240 Z"/>
+            </g>
+          </svg>
+          <span>LogicLab</span>
+        </span>
         <span id="offlineIndicator" class="offline-tag">オフライン</span>
         <select id="presetSelect" class="header-select">
           <option value="">プリセット選択...</option>
@@ -2839,6 +2915,170 @@ CARRY = A & B @ (280, 220)
       window.addEventListener("offline", updateOnlineIndicator);
       updateOnlineIndicator();
       updateInstallButtonVisibility();
+
+      // Dynamic SVG-to-PNG Icon Generator for Favicon, Apple Touch Icon (180x180) & PWA Manifest (192x192 / 512x512)
+      const LOGICLAB_ICON_SVG = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">',
+        '<defs>',
+        '<linearGradient id="llBg" x1="44" y1="16" x2="468" y2="496" gradientUnits="userSpaceOnUse">',
+        '<stop offset="0%" stop-color="#4EB3FF"/>',
+        '<stop offset="46%" stop-color="#0E66E6"/>',
+        '<stop offset="100%" stop-color="#072B73"/>',
+        '</linearGradient>',
+        '<radialGradient id="llGlowTop" cx="0.22" cy="0.16" r="0.72">',
+        '<stop offset="0%" stop-color="#C2EBFF" stop-opacity="0.46"/>',
+        '<stop offset="55%" stop-color="#60B6FF" stop-opacity="0.12"/>',
+        '<stop offset="100%" stop-color="#0D64E0" stop-opacity="0"/>',
+        '</radialGradient>',
+        '<radialGradient id="llGlowBottom" cx="0.84" cy="0.86" r="0.54">',
+        '<stop offset="0%" stop-color="#58C2FF" stop-opacity="0.32"/>',
+        '<stop offset="100%" stop-color="#072B73" stop-opacity="0"/>',
+        '</radialGradient>',
+        '<linearGradient id="llGlassSheen" x1="110" y1="0" x2="360" y2="330" gradientUnits="userSpaceOnUse">',
+        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>',
+        '<stop offset="58%" stop-color="#FFFFFF" stop-opacity="0.08"/>',
+        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>',
+        '</linearGradient>',
+        '<linearGradient id="llGlassRim" x1="64" y1="24" x2="448" y2="488" gradientUnits="userSpaceOnUse">',
+        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>',
+        '<stop offset="45%" stop-color="#B8E1FF" stop-opacity="0.24"/>',
+        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.40"/>',
+        '</linearGradient>',
+        '<linearGradient id="llGateFill" x1="246" y1="144" x2="246" y2="368" gradientUnits="userSpaceOnUse">',
+        '<stop offset="0%" stop-color="#FFFFFF"/>',
+        '<stop offset="100%" stop-color="#E4F1FF"/>',
+        '</linearGradient>',
+        '<linearGradient id="llTextGrad" x1="232" y1="200" x2="232" y2="312" gradientUnits="userSpaceOnUse">',
+        '<stop offset="0%" stop-color="#0C58D0"/>',
+        '<stop offset="100%" stop-color="#072E7A"/>',
+        '</linearGradient>',
+        '<filter id="llDrop" x="48" y="124" width="416" height="284" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">',
+        '<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#031742" flood-opacity="0.32"/>',
+        '</filter>',
+        '<clipPath id="llSquircleClip"><rect x="0" y="0" width="512" height="512" rx="116"/></clipPath>',
+        '</defs>',
+        '<g clip-path="url(#llSquircleClip)">',
+        '<rect x="0" y="0" width="512" height="512" fill="url(#llBg)"/>',
+        '<rect x="0" y="0" width="512" height="512" fill="url(#llGlowTop)"/>',
+        '<rect x="0" y="0" width="512" height="512" fill="url(#llGlowBottom)"/>',
+        '<rect x="0" y="0" width="512" height="512" fill="url(#llGlassSheen)"/>',
+        '<rect x="3" y="3" width="506" height="506" rx="113" stroke="url(#llGlassRim)" stroke-width="6"/>',
+        '</g>',
+        '<g filter="url(#llDrop)">',
+        '<path d="M78 200 H138 M78 312 H138 M354 256 H434" stroke="#F5FAFF" stroke-width="24" stroke-linecap="round"/>',
+        '<path d="M134 144 H246 A112 112 0 0 1 246 368 H134 Z" fill="url(#llGateFill)"/>',
+        '<path d="M138 148 H246 A108 108 0 0 1 246 364 H138 Z" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4"/>',
+        '</g>',
+        '<g fill="url(#llTextGrad)">',
+        '<path d="M168 200 H192 V288 H224 V312 H168 Z"/>',
+        '<path d="M240 200 H264 V288 H296 V312 H240 Z"/>',
+        '</g>',
+        '</svg>'
+      ].join("");
+
+      function renderIconSvgToPngDataUrl(svgString, size, opaqueBg) {
+        return new Promise((resolve, reject) => {
+          try {
+            const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) {
+                  URL.revokeObjectURL(url);
+                  reject(new Error("2D context unavailable"));
+                  return;
+                }
+                if (opaqueBg) {
+                  ctx.fillStyle = opaqueBg;
+                  ctx.fillRect(0, 0, size, size);
+                }
+                ctx.drawImage(img, 0, 0, size, size);
+                const dataUrl = canvas.toDataURL("image/png");
+                URL.revokeObjectURL(url);
+                resolve(dataUrl);
+              } catch (err) {
+                URL.revokeObjectURL(url);
+                reject(err);
+              }
+            };
+            img.onerror = err => {
+              URL.revokeObjectURL(url);
+              reject(err);
+            };
+            img.src = url;
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function applyDynamicAppIcons() {
+        try {
+          const favLink = document.getElementById("appFaviconLink");
+          if (favLink) {
+            favLink.href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(LOGICLAB_ICON_SVG)}`;
+          }
+
+          const fullBleedSvg = LOGICLAB_ICON_SVG
+            .replace(' clip-path="url(#llSquircleClip)"', "")
+            .replace('<rect x="3" y="3" width="506" height="506" rx="113" stroke="url(#llGlassRim)" stroke-width="6"/>', "");
+
+          const [png180Opaque, png192Squircle, png512Squircle, png512Maskable] = await Promise.all([
+            renderIconSvgToPngDataUrl(fullBleedSvg, 180, "#0B4CC0"),
+            renderIconSvgToPngDataUrl(LOGICLAB_ICON_SVG, 192, null),
+            renderIconSvgToPngDataUrl(LOGICLAB_ICON_SVG, 512, null),
+            renderIconSvgToPngDataUrl(fullBleedSvg, 512, "#0B4CC0")
+          ]);
+
+          const appleLink = document.getElementById("appleTouchIconLink");
+          if (appleLink && png180Opaque) {
+            appleLink.href = png180Opaque;
+          }
+          const favPngLink = document.getElementById("appFaviconPngLink");
+          if (favPngLink && png192Squircle) {
+            favPngLink.href = png192Squircle;
+          }
+
+          const baseOrigin = window.location.origin && window.location.origin.startsWith("http")
+            ? window.location.origin
+            : "";
+          const manifestObj = {
+            id: baseOrigin ? `${baseOrigin}/` : "/",
+            name: "LogicLab",
+            short_name: "LogicLab",
+            description: "PC・iPad・スマホで直感的に動かせるWebベースの論理回路シミュレータ。",
+            theme_color: "#ffffff",
+            background_color: "#ffffff",
+            display: "standalone",
+            start_url: baseOrigin ? `${baseOrigin}/` : "/",
+            scope: baseOrigin ? `${baseOrigin}/` : "/",
+            icons: [
+              { src: png192Squircle, sizes: "192x192", type: "image/png", purpose: "any" },
+              { src: png512Squircle, sizes: "512x512", type: "image/png", purpose: "any" },
+              { src: png512Maskable, sizes: "512x512", type: "image/png", purpose: "maskable" }
+            ]
+          };
+
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          let manifestLink = document.querySelector('link[rel="manifest"]');
+          if (!manifestLink) {
+            manifestLink = document.createElement("link");
+            manifestLink.rel = "manifest";
+            document.head.appendChild(manifestLink);
+          }
+          manifestLink.href = manifestUrl;
+        } catch (_) {
+          // Static /apple-touch-icon.png and /manifest.webmanifest remain as clean fallbacks
+        }
+      }
+
+      applyDynamicAppIcons();
 
       // Prevent iOS Safari native pinch-zoom on document
       document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });

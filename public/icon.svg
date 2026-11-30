@@ -1,6 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#0066CC"/>
-  <path d="M128 168 H172 M128 344 H172 M352 256 H392" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
-  <path d="M172 132 H260 A124 124 0 0 1 260 380 H172 Z" fill="#FFFFFF"/>
-  <circle cx="256" cy="256" r="34" fill="#0066CC"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="llBg" x1="44" y1="16" x2="468" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4EB3FF"/>
+      <stop offset="46%" stop-color="#0E66E6"/>
+      <stop offset="100%" stop-color="#072B73"/>
+    </linearGradient>
+    <radialGradient id="llGlowTop" cx="0.22" cy="0.16" r="0.72">
+      <stop offset="0%" stop-color="#C2EBFF" stop-opacity="0.46"/>
+      <stop offset="55%" stop-color="#60B6FF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0D64E0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="llGlowBottom" cx="0.84" cy="0.86" r="0.54">
+      <stop offset="0%" stop-color="#58C2FF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#072B73" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="llGlassSheen" x1="110" y1="0" x2="360" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="58%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="llGlassRim" x1="64" y1="24" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="45%" stop-color="#B8E1FF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="llGateFill" x1="246" y1="144" x2="246" y2="368" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E4F1FF"/>
+    </linearGradient>
+    <linearGradient id="llTextGrad" x1="232" y1="200" x2="232" y2="312" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C58D0"/>
+      <stop offset="100%" stop-color="#072E7A"/>
+    </linearGradient>
+    <filter id="llDrop" x="48" y="124" width="416" height="284" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#031742" flood-opacity="0.32"/>
+    </filter>
+    <clipPath id="llSquircleClip">
+      <rect x="0" y="0" width="512" height="512" rx="116"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#llSquircleClip)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#llBg)"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#llGlowTop)"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#llGlowBottom)"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#llGlassSheen)"/>
+    <rect x="3" y="3" width="506" height="506" rx="113" stroke="url(#llGlassRim)" stroke-width="6"/>
+  </g>
+
+  <g filter="url(#llDrop)">
+    <path d="M78 200 H138 M78 312 H138 M354 256 H434" stroke="#F5FAFF" stroke-width="24" stroke-linecap="round"/>
+    <path d="M134 144 H246 A112 112 0 0 1 246 368 H134 Z" fill="url(#llGateFill)"/>
+    <path d="M138 148 H246 A108 108 0 0 1 246 364 H138 Z" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="4"/>
+  </g>
+
+  <g fill="url(#llTextGrad)">
+    <path d="M168 200 H192 V288 H224 V312 H168 Z"/>
+    <path d="M240 200 H264 V288 H296 V312 H240 Z"/>
+  </g>
 </svg>
