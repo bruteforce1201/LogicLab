@@ -1,0 +1,6 @@
+{
+  "name": "LogicLab",
+  "description": "Webベース論理回路シミュレータ「LogicLab」",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
