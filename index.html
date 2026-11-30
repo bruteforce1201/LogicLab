@@ -15,9 +15,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="LogicLab" />
-  <link rel="apple-touch-icon" id="appleTouchIconLink" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="icon" id="appFaviconLink" type="image/svg+xml" href="/icon.svg" />
-  <link rel="icon" id="appFaviconPngLink" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+  <link rel="apple-touch-icon" id="appleTouchIconLink" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" id="appFaviconLink" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" id="appFaviconPngLink" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
   <style>
     :root {
       --bg: #FFFFFF;
@@ -3044,37 +3044,43 @@ CARRY = A & B @ (280, 220)
             favPngLink.href = png192Squircle;
           }
 
-          const baseOrigin = window.location.origin && window.location.origin.startsWith("http")
-            ? window.location.origin
-            : "";
-          const manifestObj = {
-            id: baseOrigin ? `${baseOrigin}/` : "/",
-            name: "LogicLab",
-            short_name: "LogicLab",
-            description: "PC・iPad・スマホで直感的に動かせるWebベースの論理回路シミュレータ。",
-            theme_color: "#ffffff",
-            background_color: "#ffffff",
-            display: "standalone",
-            start_url: baseOrigin ? `${baseOrigin}/` : "/",
-            scope: baseOrigin ? `${baseOrigin}/` : "/",
-            icons: [
-              { src: png192Squircle, sizes: "192x192", type: "image/png", purpose: "any" },
-              { src: png512Squircle, sizes: "512x512", type: "image/png", purpose: "any" },
-              { src: png512Maskable, sizes: "512x512", type: "image/png", purpose: "maskable" }
-            ]
-          };
-
-          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-          const manifestUrl = URL.createObjectURL(manifestBlob);
           let manifestLink = document.querySelector('link[rel="manifest"]');
           if (!manifestLink) {
+            let appBaseUrl = "./";
+            if (window.location.origin && window.location.origin.startsWith("http")) {
+              const pathname = window.location.pathname || "/";
+              const lastSeg = pathname.split("/").pop() || "";
+              const dirPath = pathname.endsWith("/")
+                ? pathname
+                : (lastSeg.includes(".") ? pathname.replace(/[^/]*$/, "") : `${pathname}/`);
+              appBaseUrl = `${window.location.origin}${dirPath}`;
+            }
+            const manifestObj = {
+              id: appBaseUrl,
+              name: "LogicLab",
+              short_name: "LogicLab",
+              description: "PC・iPad・スマホで直感的に動かせるWebベースの論理回路シミュレータ。",
+              theme_color: "#ffffff",
+              background_color: "#ffffff",
+              display: "standalone",
+              start_url: appBaseUrl,
+              scope: appBaseUrl,
+              icons: [
+                { src: png192Squircle, sizes: "192x192", type: "image/png", purpose: "any" },
+                { src: png512Squircle, sizes: "512x512", type: "image/png", purpose: "any" },
+                { src: png512Maskable, sizes: "512x512", type: "image/png", purpose: "maskable" }
+              ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
             manifestLink = document.createElement("link");
             manifestLink.rel = "manifest";
+            manifestLink.href = manifestUrl;
             document.head.appendChild(manifestLink);
           }
-          manifestLink.href = manifestUrl;
         } catch (_) {
-          // Static /apple-touch-icon.png and /manifest.webmanifest remain as clean fallbacks
+          // Static ./apple-touch-icon.png and ./manifest.webmanifest remain as clean fallbacks
         }
       }
 
