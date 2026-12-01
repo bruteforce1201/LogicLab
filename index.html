@@ -66,7 +66,8 @@
       color: inherit;
     }
 
-    button {
+    button,
+    .btn-link {
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -81,16 +82,19 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      text-decoration: none;
       box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.03);
       transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
     }
 
-    button:hover:not(:disabled) {
+    button:hover:not(:disabled),
+    .btn-link:hover {
       background: var(--surface);
       border-color: #B8B8C2;
     }
 
-    button:active:not(:disabled) {
+    button:active:not(:disabled),
+    .btn-link:active {
       background: #E8E8ED;
       transform: scale(0.97);
     }
@@ -100,19 +104,21 @@
       cursor: not-allowed;
     }
 
-    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    button:focus-visible, .btn-link:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
 
-    button.primary {
+    button.primary,
+    .btn-link.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #FFFFFF;
       box-shadow: 0 1px 3px rgba(0, 102, 204, 0.24);
     }
 
-    button.primary:hover:not(:disabled) {
+    button.primary:hover:not(:disabled),
+    .btn-link.primary:hover {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
@@ -1247,9 +1253,120 @@
 
     #qrCanvas {
       display: block;
-      width: 220px;
-      height: 220px;
+      width: min(264px, 100%);
+      height: auto;
+      aspect-ratio: 1 / 1;
       image-rendering: pixelated;
+    }
+
+    .sr-hidden-file {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #imageSavePreviewWrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      max-height: 48dvh;
+      overflow: auto;
+    }
+
+    #imageSaveImg {
+      display: block;
+      max-width: 100%;
+      max-height: 44dvh;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      -webkit-touch-callout: default;
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+
+    #jsonIoTextarea {
+      width: 100%;
+      min-height: 180px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      background: var(--surface);
+      color: var(--text);
+      resize: vertical;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .custom-preset-save-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .custom-preset-save-row .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .custom-preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44vh;
+      max-height: 44dvh;
+      overflow-y: auto;
+    }
+
+    .custom-preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    .custom-preset-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .custom-preset-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .custom-preset-info {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .custom-preset-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     /* Modals */
@@ -1745,6 +1862,8 @@
     @media (max-width: 768px) {
       #paletteToggleBtn {
         display: inline-flex;
+        min-width: 38px;
+        padding: 6px 8px;
       }
 
       #palette {
@@ -1787,7 +1906,12 @@
   <div class="app-shell">
     <header id="topBar">
       <div class="brand">
-        <button id="paletteToggleBtn" type="button">パーツ</button>
+        <button id="paletteToggleBtn" type="button" class="icon-btn" aria-label="パーツメニュー" title="パーツメニュー">
+          <svg width="18" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.5 5H5M1.5 11H5M15 8H18.5"/>
+            <path d="M5 2.5H9.5A5.5 5.5 0 0 1 9.5 13.5H5Z"/>
+          </svg>
+        </button>
         <button id="brandHomeBtn" type="button" class="brand-home-btn" aria-label="初期状態（ホーム）に戻る" title="初期状態（ホーム）に戻る">LogicLab</button>
         <span id="offlineIndicator" class="offline-tag">オフライン</span>
         <select id="presetSelect" class="header-select">
@@ -1841,10 +1965,11 @@
       </div>
       <button id="hdlBtn" type="button" class="primary">コード入力</button>
       <button id="truthTableBtn" type="button">真理値表</button>
+      <button id="customPresetBtn" type="button">自作プリセット</button>
       <div class="menu-sep"></div>
       <button id="saveJsonBtn" type="button">JSON保存</button>
       <button id="loadJsonBtn" type="button">JSON読込</button>
-      <input id="jsonFileInput" type="file" accept=".json,application/json" style="display:none" />
+      <input id="jsonFileInput" type="file" accept=".json,application/json,text/plain" class="sr-hidden-file" />
       <button id="shareUrlBtn" type="button">共有URLをコピー</button>
       <button id="shareQrBtn" type="button">共有URLのQRコード</button>
       <button id="exportPngBtn" type="button">画像保存</button>
@@ -1982,7 +2107,17 @@
               <path d="M12 6H6.2A3.5 3.5 0 0 0 6.2 13H8.5"/>
             </svg>
           </button>
-          <button id="marqueeModeBtn" type="button">範囲選択</button>
+          <button id="selectModeBtn" type="button" class="icon-btn" aria-label="選択モード" title="選択モード（タップで追加・解除／範囲選択と併用可）">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 2.2L6.2 12.6L8 8.4L12.2 6.6L3 2.2Z"/>
+              <path d="M10.5 11.8H14.1M12.3 10V13.6"/>
+            </svg>
+          </button>
+          <button id="marqueeModeBtn" type="button" class="icon-btn" aria-label="範囲選択" title="範囲選択">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.2" y="2.2" width="11.6" height="11.6" rx="1.8" stroke-dasharray="2.4 2.1"/>
+            </svg>
+          </button>
         </div>
 
         <div class="canvas-corner-right">
@@ -2249,6 +2384,69 @@
     </div>
   </div>
 
+  <!-- iOS / PWA Image Save Fallback Modal -->
+  <div id="imageSaveModal" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="imageSaveTitle" class="modal-title">画像を保存</h2>
+        <button id="closeImageSaveBtn" type="button">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div class="empty-hint" style="padding:0;font-size:12px;">画像を長押しして「写真に保存」するか、下のボタンから共有・保存してください。</div>
+        <div id="imageSavePreviewWrap">
+          <img id="imageSaveImg" alt="回路画像プレビュー" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="imageSaveShareBtn" type="button">共有 / 保存</button>
+        <a id="imageSaveDirectLink" class="btn-link primary" download="logiclab-circuit.png">ダウンロード</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS / PWA JSON Export/Import Modal -->
+  <div id="jsonIoModal" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 id="jsonIoTitle" class="modal-title">JSONデータ</h2>
+        <button id="closeJsonIoBtn" type="button">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div id="jsonIoHint" class="empty-hint" style="padding:0;font-size:12px;">共有メニューやコピーからファイルアプリ等へ保存できます。</div>
+        <textarea id="jsonIoTextarea" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="jsonIoPickFileBtn" type="button" style="display:none">ファイルを選択</button>
+        <button id="jsonIoApplyBtn" type="button" class="primary" style="display:none">このJSONを読み込む</button>
+        <button id="jsonIoShareBtn" type="button">共有する</button>
+        <button id="jsonIoCopyBtn" type="button" class="primary">JSONをコピー</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Presets Modal -->
+  <div id="customPresetModal" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">自作プリセット</h2>
+        <button id="closeCustomPresetBtn" type="button">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="customPresetNameInput">現在の回路をプリセット保存</label>
+          <div class="custom-preset-save-row">
+            <input id="customPresetNameInput" class="text-input" type="text" maxlength="32" placeholder="プリセット名（例: マイ加算器）" />
+            <button id="saveCustomPresetBtn" type="button" class="primary">保存</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">保存済みの自作プリセット</div>
+          <div id="customPresetList" class="custom-preset-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotice" role="status" aria-live="polite"></div>
 
   <script>
@@ -2256,6 +2454,7 @@
       "use strict";
 
       const STORAGE_KEY = "logiclab_autosave_v1";
+      const CUSTOM_PRESETS_KEY = "logiclab_custom_presets_v1";
       const HDL_MANUAL_MD = `# LogicLab 独自HDL 仕様マニュアル
 
 ## 1. 基本構文
@@ -2284,7 +2483,25 @@ SUM = A ^ B @ (280, 100)
 CARRY = A & B @ (280, 220)
 \`\`\`
 
-## 4. 記述ルール・注意点
+## 4. モジュール定義・利用（展開対応）
+- \`module 名前(入力1, 入力2, ...) -> (出力1, 出力2, ...) { ... }\` で内部回路付きのカスタムモジュールを定義できます（定義したモジュールはキャンバス上で「展開」すると中身が出ます）。
+- 単一出力の呼び出し: \`Y = モジュール名(A, B)\` または \`Y = モジュール名(A, B).出力ピン名\`
+- 複数出力の同時代入: \`(S, C) = モジュール名(A, B) @ (280, 120)\`
+- インスタンス参照: \`inst U1 = モジュール名(A, B) @ (280, 120)\` のように配置し、\`U1.出力ピン名\` で各出力を利用できます。
+- すでに作成済みのカスタムモジュール名もそのまま呼び出せます。
+
+\`\`\`
+module HA(A, B) -> (S, C) {
+  S = A ^ B
+  C = A & B
+}
+
+input A, B
+output SUM, CARRY
+(SUM, CARRY) = HA(A, B) @ (280, 140)
+\`\`\`
+
+## 5. 記述ルール・注意点
 - 括弧 \`()\` で演算順序を明示できます。
 - 論理ゲートと出力LEDは同じ座標に配置しても自動的にオフセットされ重なりません。
 - 中間信号名を定義すると複数のゲートから参照できます。`;
@@ -2344,6 +2561,7 @@ CARRY = A & B @ (280, 220)
         moduleDefs: [],
         selectedIds: new Set(),
         detailMode: false,
+        selectMode: false,
         marqueeMode: false,
         clipboard: null,
         history: [],
@@ -2378,6 +2596,7 @@ CARRY = A & B @ (280, 220)
       const wirePreview = document.getElementById("wirePreview");
       const nodesLayer = document.getElementById("nodesLayer");
       const marqueeBox = document.getElementById("marqueeBox");
+      const selectModeBtn = document.getElementById("selectModeBtn");
       const marqueeModeBtn = document.getElementById("marqueeModeBtn");
       const wireTapHint = document.getElementById("wireTapHint");
       const cancelWireTapBtn = document.getElementById("cancelWireTapBtn");
@@ -2472,6 +2691,30 @@ CARRY = A & B @ (280, 220)
       const qrUrlInput = document.getElementById("qrUrlInput");
       const qrDownloadBtn = document.getElementById("qrDownloadBtn");
       const qrCopyUrlBtn = document.getElementById("qrCopyUrlBtn");
+
+      const imageSaveModal = document.getElementById("imageSaveModal");
+      const imageSaveTitle = document.getElementById("imageSaveTitle");
+      const closeImageSaveBtn = document.getElementById("closeImageSaveBtn");
+      const imageSaveImg = document.getElementById("imageSaveImg");
+      const imageSaveShareBtn = document.getElementById("imageSaveShareBtn");
+      const imageSaveDirectLink = document.getElementById("imageSaveDirectLink");
+
+      const jsonIoModal = document.getElementById("jsonIoModal");
+      const jsonIoTitle = document.getElementById("jsonIoTitle");
+      const closeJsonIoBtn = document.getElementById("closeJsonIoBtn");
+      const jsonIoHint = document.getElementById("jsonIoHint");
+      const jsonIoTextarea = document.getElementById("jsonIoTextarea");
+      const jsonIoPickFileBtn = document.getElementById("jsonIoPickFileBtn");
+      const jsonIoApplyBtn = document.getElementById("jsonIoApplyBtn");
+      const jsonIoShareBtn = document.getElementById("jsonIoShareBtn");
+      const jsonIoCopyBtn = document.getElementById("jsonIoCopyBtn");
+
+      const customPresetBtn = document.getElementById("customPresetBtn");
+      const customPresetModal = document.getElementById("customPresetModal");
+      const closeCustomPresetBtn = document.getElementById("closeCustomPresetBtn");
+      const customPresetNameInput = document.getElementById("customPresetNameInput");
+      const saveCustomPresetBtn = document.getElementById("saveCustomPresetBtn");
+      const customPresetListEl = document.getElementById("customPresetList");
 
       const renamePopover = document.getElementById("renamePopover");
       const renameInput = document.getElementById("renameInput");
@@ -3585,7 +3828,9 @@ CARRY = A & B @ (280, 220)
           nodes: cloneDeep(state.nodes),
           wires: cloneDeep(state.wires),
           moduleDefs: cloneDeep(state.moduleDefs),
-          nextId: state.nextId
+          nextId: state.nextId,
+          selectedIds: Array.from(state.selectedIds),
+          detailMode: !!state.detailMode
         };
         if (state.historyIndex < state.history.length - 1) {
           state.history = state.history.slice(0, state.historyIndex + 1);
@@ -3597,6 +3842,23 @@ CARRY = A & B @ (280, 220)
         state.historyIndex = state.history.length - 1;
         updateHistoryButtons();
         if (saveStorage) saveToLocalStorage();
+      }
+
+      function pushSelectionHistory() {
+        const curSnap = state.history[state.historyIndex];
+        if (!curSnap) {
+          pushHistory(false);
+          return;
+        }
+        const prevSet = new Set(Array.isArray(curSnap.selectedIds) ? curSnap.selectedIds : []);
+        if (
+          prevSet.size === state.selectedIds.size &&
+          Array.from(state.selectedIds).every(id => prevSet.has(id)) &&
+          Boolean(curSnap.detailMode) === Boolean(state.detailMode)
+        ) {
+          return;
+        }
+        pushHistory(false);
       }
 
       function undo() {
@@ -3616,8 +3878,11 @@ CARRY = A & B @ (280, 220)
         state.wires = cloneDeep(snap.wires);
         state.moduleDefs = cloneDeep(snap.moduleDefs);
         state.nextId = snap.nextId;
-        state.selectedIds.clear();
-        state.detailMode = false;
+        const validIds = new Set(state.nodes.map(n => n.id));
+        state.selectedIds = new Set(
+          Array.isArray(snap.selectedIds) ? snap.selectedIds.filter(id => validIds.has(id)) : []
+        );
+        state.detailMode = !!snap.detailMode && state.selectedIds.size > 0;
         clearPendingWirePin();
         runSimulation();
         renderAll();
@@ -4614,6 +4879,7 @@ CARRY = A & B @ (280, 220)
         }
         syncNodeClassesInPlace();
         renderSelectionBar();
+        pushSelectionHistory();
       }
 
       function toggleSwitchNode(nodeId) {
@@ -4730,9 +4996,14 @@ CARRY = A & B @ (280, 220)
 
         if (nodeEl) {
           const nodeId = nodeEl.dataset.nodeId;
-          if (e.shiftKey) {
-            if (state.selectedIds.has(nodeId)) state.selectedIds.delete(nodeId);
-            else state.selectedIds.add(nodeId);
+          const additive = e.shiftKey || state.selectMode;
+          let deferredDeselectId = null;
+          if (additive) {
+            if (state.selectedIds.has(nodeId)) {
+              deferredDeselectId = nodeId;
+            } else {
+              state.selectedIds.add(nodeId);
+            }
           } else if (!state.selectedIds.has(nodeId)) {
             state.selectedIds = new Set([nodeId]);
           }
@@ -4750,6 +5021,7 @@ CARRY = A & B @ (280, 220)
             worldStartX: worldStart.x,
             worldStartY: worldStart.y,
             initialPositions,
+            deferredDeselectId,
             moved: false
           };
           return;
@@ -4762,13 +5034,15 @@ CARRY = A & B @ (280, 220)
             startClientY: e.clientY,
             curClientX: e.clientX,
             curClientY: e.clientY,
-            additive: e.shiftKey
+            additive: e.shiftKey || state.selectMode
           };
         } else {
-          if (!e.shiftKey && state.selectedIds.size > 0) {
+          if (!e.shiftKey && !state.selectMode && state.selectedIds.size > 0) {
             state.selectedIds.clear();
+            state.detailMode = false;
             syncNodeClassesInPlace();
             renderSelectionBar();
+            pushSelectionHistory();
           }
           interaction = {
             mode: "pan",
@@ -4860,7 +5134,17 @@ CARRY = A & B @ (280, 220)
         }
 
         if (cur.mode === "drag-nodes") {
-          if (cur.moved) pushHistory();
+          if (cur.moved) {
+            pushHistory();
+          } else {
+            if (cur.deferredDeselectId) {
+              state.selectedIds.delete(cur.deferredDeselectId);
+              if (state.selectedIds.size === 0) state.detailMode = false;
+              syncNodeClassesInPlace();
+              renderSelectionBar();
+            }
+            pushSelectionHistory();
+          }
           return;
         }
 
@@ -5123,8 +5407,18 @@ CARRY = A & B @ (280, 220)
           e.preventDefault();
           const nodeId = targetNode ? targetNode.id : Array.from(state.selectedIds)[0];
           const wasAlreadySelected = targetNode ? state.selectedIds.has(nodeId) : true;
-          if (targetNode && !wasAlreadySelected) {
-            state.selectedIds = new Set([nodeId]);
+          const additive = state.selectMode;
+          let deferredDeselectId = null;
+          if (targetNode) {
+            if (additive) {
+              if (wasAlreadySelected) {
+                deferredDeselectId = nodeId;
+              } else {
+                state.selectedIds.add(nodeId);
+              }
+            } else if (!wasAlreadySelected) {
+              state.selectedIds = new Set([nodeId]);
+            }
           }
           syncNodeClassesInPlace();
           renderSelectionBar();
@@ -5141,6 +5435,7 @@ CARRY = A & B @ (280, 220)
             touchActive: true,
             nodeId,
             wasAlreadySelected,
+            deferredDeselectId,
             startClientX: t.clientX,
             startClientY: t.clientY,
             worldStartX: worldStart.x,
@@ -5150,7 +5445,7 @@ CARRY = A & B @ (280, 220)
             longPressed: false
           };
 
-          if (targetNode && targetNode.type === "TOGGLE") {
+          if (targetNode && targetNode.type === "TOGGLE" && !state.selectMode) {
             longPressTimer = setTimeout(() => {
               if (interaction && interaction.mode === "drag-nodes" && !interaction.moved) {
                 interaction.longPressed = true;
@@ -5170,13 +5465,15 @@ CARRY = A & B @ (280, 220)
             startClientY: t.clientY,
             curClientX: t.clientX,
             curClientY: t.clientY,
-            additive: false
+            additive: state.selectMode
           };
         } else {
-          if (state.selectedIds.size > 0) {
+          if (!state.selectMode && state.selectedIds.size > 0) {
             state.selectedIds.clear();
+            state.detailMode = false;
             syncNodeClassesInPlace();
             renderSelectionBar();
+            pushSelectionHistory();
           }
           interaction = {
             mode: "pan",
@@ -5287,17 +5584,25 @@ CARRY = A & B @ (280, 220)
           if (cur.moved) {
             pushHistory();
           } else if (!cur.longPressed) {
-            const now = Date.now();
-            const n = state.nodes.find(item => item.id === cur.nodeId);
-            if (n && n.type === "TOGGLE") {
-              const isDoubleTap = lastTapInfo.nodeId === cur.nodeId && (now - lastTapInfo.time) < 340;
-              if (cur.wasAlreadySelected || isDoubleTap) {
-                toggleSwitchNode(cur.nodeId);
-                lastTapInfo = { nodeId: null, time: 0 };
-              } else {
-                lastTapInfo = { nodeId: cur.nodeId, time: now };
+            if (cur.deferredDeselectId) {
+              state.selectedIds.delete(cur.deferredDeselectId);
+              if (state.selectedIds.size === 0) state.detailMode = false;
+              syncNodeClassesInPlace();
+              renderSelectionBar();
+            } else if (!state.selectMode) {
+              const now = Date.now();
+              const n = state.nodes.find(item => item.id === cur.nodeId);
+              if (n && n.type === "TOGGLE") {
+                const isDoubleTap = lastTapInfo.nodeId === cur.nodeId && (now - lastTapInfo.time) < 340;
+                if (cur.wasAlreadySelected || isDoubleTap) {
+                  toggleSwitchNode(cur.nodeId);
+                  lastTapInfo = { nodeId: null, time: 0 };
+                } else {
+                  lastTapInfo = { nodeId: cur.nodeId, time: now };
+                }
               }
             }
+            pushSelectionHistory();
           }
           return;
         }
@@ -5321,7 +5626,7 @@ CARRY = A & B @ (280, 220)
 
         if (cur.mode === "marquee") {
           marqueeBox.style.display = "none";
-          finishMarquee(cur.startClientX, cur.startClientY, cur.curClientX, cur.curClientY, false);
+          finishMarquee(cur.startClientX, cur.startClientY, cur.curClientX, cur.curClientY, cur.additive);
         }
       });
 
@@ -6166,10 +6471,12 @@ CARRY = A & B @ (280, 220)
       });
       deleteSelBtn.addEventListener("click", deleteSelection);
       clearSelBtn.addEventListener("click", () => {
+        if (state.selectedIds.size === 0 && !state.detailMode) return;
         state.selectedIds.clear();
         state.detailMode = false;
         renderNodesAndWires();
         renderSelectionBar();
+        pushSelectionHistory();
       });
 
       detailSelBtn.addEventListener("click", () => {
@@ -6177,6 +6484,11 @@ CARRY = A & B @ (280, 220)
         state.detailMode = !state.detailMode;
         renderNodesAndWires();
         renderSelectionBar();
+      });
+
+      selectModeBtn.addEventListener("click", () => {
+        state.selectMode = !state.selectMode;
+        selectModeBtn.classList.toggle("active", state.selectMode);
       });
 
       marqueeModeBtn.addEventListener("click", () => {
@@ -6216,10 +6528,12 @@ CARRY = A & B @ (280, 220)
           }
         } else if (e.key === "Escape") {
           clearPendingWirePin();
+          const hadSel = state.selectedIds.size > 0 || state.detailMode;
           state.selectedIds.clear();
           state.detailMode = false;
           renderNodesAndWires();
           renderSelectionBar();
+          if (hadSel) pushSelectionHistory();
           closeAllModals();
         }
       });
@@ -6491,7 +6805,211 @@ CARRY = A & B @ (280, 220)
         fitToScreen();
       }
 
+      function loadCustomPresetsFromStorage() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.filter(p => p && p.id && p.name && p.data) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveCustomPresetsToStorage(list) {
+        try {
+          localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(list));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function renderCustomPresetUI() {
+        const list = loadCustomPresetsFromStorage();
+        [presetSelect, menuPresetSelect].forEach(sel => {
+          if (!sel) return;
+          sel.querySelectorAll("optgroup[data-custom-presets]").forEach(g => g.remove());
+          if (list.length > 0) {
+            const grp = document.createElement("optgroup");
+            grp.label = "自作プリセット";
+            grp.setAttribute("data-custom-presets", "1");
+            for (const cp of list) {
+              const opt = document.createElement("option");
+              opt.value = `custom:${cp.id}`;
+              opt.textContent = cp.name;
+              grp.appendChild(opt);
+            }
+            sel.appendChild(grp);
+          }
+        });
+
+        if (!customPresetListEl) return;
+        customPresetListEl.innerHTML = "";
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-hint";
+          empty.textContent = "保存された自作プリセットはまだありません。";
+          customPresetListEl.appendChild(empty);
+          return;
+        }
+
+        for (const cp of list) {
+          const row = document.createElement("div");
+          row.className = "custom-preset-row";
+
+          const meta = document.createElement("div");
+          meta.className = "custom-preset-meta";
+          const nameEl = document.createElement("div");
+          nameEl.className = "custom-preset-name";
+          nameEl.textContent = cp.name;
+          const infoEl = document.createElement("div");
+          infoEl.className = "custom-preset-info";
+          const nCount = Array.isArray(cp.data?.nodes) ? cp.data.nodes.length : 0;
+          const mCount = Array.isArray(cp.data?.moduleDefs) ? cp.data.moduleDefs.length : 0;
+          infoEl.textContent = mCount > 0 ? `${nCount}パーツ / ${mCount}モジュール` : `${nCount}パーツ`;
+          meta.appendChild(nameEl);
+          meta.appendChild(infoEl);
+
+          const actions = document.createElement("div");
+          actions.className = "custom-preset-actions";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "primary";
+          loadBtn.textContent = "読込";
+          loadBtn.addEventListener("click", () => {
+            customPresetModal.classList.remove("visible");
+            loadPreset(`custom:${cp.id}`);
+          });
+
+          const overwriteBtn = document.createElement("button");
+          overwriteBtn.type = "button";
+          overwriteBtn.textContent = "上書";
+          overwriteBtn.addEventListener("click", () => {
+            saveCurrentCircuitAsPreset(cp.name, cp.id);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "削除";
+          delBtn.addEventListener("click", () => {
+            const next = loadCustomPresetsFromStorage().filter(item => item.id !== cp.id);
+            saveCustomPresetsToStorage(next);
+            renderCustomPresetUI();
+            showToast(`自作プリセット「${cp.name}」を削除しました`);
+          });
+
+          actions.appendChild(loadBtn);
+          actions.appendChild(overwriteBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(meta);
+          row.appendChild(actions);
+          customPresetListEl.appendChild(row);
+        }
+      }
+
+      function saveCurrentCircuitAsPreset(rawName, overwriteId = null) {
+        if (state.nodes.length === 0) {
+          showToast("保存するパーツがありません");
+          return false;
+        }
+        const name = (rawName || "").trim();
+        if (!name) {
+          showToast("プリセット名を入力してください");
+          return false;
+        }
+        const usedDefs = collectReferencedModuleDefs(state.nodes, state.moduleDefs);
+        const data = {
+          app: "LogicLab",
+          version: 2,
+          nodes: stripTransientNodeFields(state.nodes),
+          wires: cloneDeep(state.wires),
+          moduleDefs: cloneDeep(usedDefs).map(def => ({
+            ...def,
+            nodes: stripTransientNodeFields(def.nodes)
+          })),
+          nextId: state.nextId
+        };
+        const list = loadCustomPresetsFromStorage();
+        const existingIdx = overwriteId
+          ? list.findIndex(item => item.id === overwriteId)
+          : list.findIndex(item => item.name === name);
+        if (existingIdx >= 0) {
+          list[existingIdx] = {
+            ...list[existingIdx],
+            name,
+            updatedAt: Date.now(),
+            data
+          };
+        } else {
+          list.unshift({
+            id: `cp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            createdAt: Date.now(),
+            data
+          });
+        }
+        if (!saveCustomPresetsToStorage(list)) {
+          showToast("プリセットの保存に失敗しました");
+          return false;
+        }
+        renderCustomPresetUI();
+        showToast(`自作プリセット「${name}」を保存しました`);
+        return true;
+      }
+
+      customPresetBtn.addEventListener("click", () => {
+        topMenuPopover.classList.remove("visible");
+        renderCustomPresetUI();
+        customPresetNameInput.value = "";
+        customPresetModal.classList.add("visible");
+        setTimeout(() => customPresetNameInput.focus(), 40);
+      });
+      closeCustomPresetBtn.addEventListener("click", () => customPresetModal.classList.remove("visible"));
+      saveCustomPresetBtn.addEventListener("click", () => {
+        if (saveCurrentCircuitAsPreset(customPresetNameInput.value)) {
+          customPresetNameInput.value = "";
+        }
+      });
+      customPresetNameInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          if (saveCurrentCircuitAsPreset(customPresetNameInput.value)) {
+            customPresetNameInput.value = "";
+          }
+        }
+      });
+
       function loadPreset(presetName) {
+        if (typeof presetName === "string" && presetName.startsWith("custom:")) {
+          const cpId = presetName.slice("custom:".length);
+          const cp = loadCustomPresetsFromStorage().find(item => item.id === cpId);
+          if (!cp) {
+            showToast("自作プリセットが見つかりません");
+            return;
+          }
+          const migrated = migrateCircuitData(cp.data, { preserveExistingModules: true });
+          if (!migrated) {
+            showToast("プリセットデータの読み込みに失敗しました");
+            return;
+          }
+          sanitizeCyclicModules(migrated.moduleDefs);
+          state.moduleDefs = migrated.moduleDefs;
+          state.nextId = Math.max(state.nextId, migrated.nextId);
+          state.nodes = migrated.nodes;
+          state.wires = migrated.wires;
+          state.selectedIds.clear();
+          state.detailMode = false;
+          clearPendingWirePin();
+          pushHistory();
+          runSimulation();
+          renderAll();
+          fitToScreen();
+          showToast(`プリセット「${cp.name}」を読み込みました`);
+          return;
+        }
         if (presetName === "half_adder") {
           loadInitialCircuit(false);
           return;
@@ -7381,7 +7899,7 @@ CARRY = A & B @ (280, 220)
           if (fromId == null || toId == null) return;
           const fromNode = nodeMap.get(String(fromId));
           const toNode = nodeMap.get(String(toId));
-          if (!fromNode || !toNode || fromNode.id === toNode.id) return;
+          if (!fromNode || !toNode || (fromNode.id === toNode.id && fromNode.type !== "CUSTOM")) return;
 
           const rawFromPin = rw.fromPin ?? rw.fromPort ?? rw.sourcePin ?? rw.srcPin ?? "out";
           const rawToPin = rw.toPin ?? rw.toPort ?? rw.targetPin ?? rw.dstPin ?? "in0";
@@ -7513,16 +8031,289 @@ CARRY = A & B @ (280, 220)
         };
       }
 
-      // JSON Save / Load & URL Share
+      // JSON Save / Load & Compact URL Share
+      const COMPACT_NODE_TYPES = ["TOGGLE", "CLOCK", "AND", "OR", "NOT", "NAND", "NOR", "XOR", "XNOR", "LED", "HEX", "CUSTOM"];
+      const COMPACT_PIN_SIDES = ["left", "right", "top", "bottom"];
+
+      function collectReferencedModuleDefs(nodes, allDefs) {
+        const defMap = new Map((allDefs || []).map(d => [d.id, d]));
+        const visited = new Set();
+        const ordered = [];
+        const walk = (list) => {
+          for (const n of list || []) {
+            if (n.type === "CUSTOM" && n.moduleDefId && !visited.has(n.moduleDefId)) {
+              const def = defMap.get(n.moduleDefId);
+              if (def) {
+                visited.add(def.id);
+                walk(def.nodes);
+                ordered.push(def);
+              }
+            }
+          }
+        };
+        walk(nodes);
+        return ordered;
+      }
+
+      function stripTransientNodeFields(nodes) {
+        return (nodes || []).map(n => {
+          const copy = {
+            id: n.id,
+            type: n.type,
+            x: n.x,
+            y: n.y,
+            label: n.label || "",
+            value: n.value ? Number(n.value) : 0
+          };
+          if (n.type === "CUSTOM" && n.moduleDefId) copy.moduleDefId = n.moduleDefId;
+          if (n.type === "CLOCK") {
+            copy.clockHz = clampClockHz(n.clockHz || 1);
+            copy.clockRunning = n.clockRunning !== false;
+          }
+          return copy;
+        });
+      }
+
       function buildCircuitExportData() {
         return {
           app: "LogicLab",
           version: 2,
-          nodes: state.nodes,
-          wires: state.wires,
-          moduleDefs: state.moduleDefs,
+          nodes: stripTransientNodeFields(state.nodes),
+          wires: cloneDeep(state.wires),
+          moduleDefs: cloneDeep(state.moduleDefs).map(def => ({
+            ...def,
+            nodes: stripTransientNodeFields(def.nodes)
+          })),
           nextId: state.nextId
         };
+      }
+
+      function encodeCompactSharePayload() {
+        const usedDefs = collectReferencedModuleDefs(state.nodes, state.moduleDefs);
+        const modIndexMap = new Map(usedDefs.map((d, i) => [d.id, i]));
+        const defMap = new Map(usedDefs.map(d => [d.id, d]));
+
+        const encodeNodes = (nodes) => nodes.map(n => {
+          const tIdx = COMPACT_NODE_TYPES.indexOf(n.type);
+          const x = Math.round(n.x || 0);
+          const y = Math.round(n.y || 0);
+          const lbl = n.label || "";
+          if (n.type === "TOGGLE") {
+            const val = n.value ? 1 : 0;
+            if (!lbl && !val) return [tIdx, x, y];
+            if (!val) return [tIdx, x, y, lbl];
+            return [tIdx, x, y, lbl, val];
+          }
+          if (n.type === "CLOCK") {
+            const hz = clampClockHz(n.clockHz || 1);
+            const run = n.clockRunning === false ? 0 : 1;
+            const val = n.value ? 1 : 0;
+            if (!lbl && hz === 1 && run === 1 && val === 0) return [tIdx, x, y];
+            return [tIdx, x, y, lbl, [hz, run, val]];
+          }
+          if (n.type === "CUSTOM") {
+            const mIdx = modIndexMap.get(n.moduleDefId) ?? 0;
+            return [tIdx, x, y, lbl, mIdx];
+          }
+          return lbl ? [tIdx, x, y, lbl] : [tIdx, x, y];
+        });
+
+        const encodePin = (node, dir, pinId) => {
+          if (dir === "out" && pinId === "out") return 0;
+          if (dir === "in" && /^in\d+$/.test(pinId)) return Number(pinId.slice(2));
+          if (node && node.type === "CUSTOM") {
+            const def = defMap.get(node.moduleDefId);
+            if (def) {
+              const list = dir === "in" ? def.inputs : def.outputs;
+              const idx = list.findIndex(p => p.id === pinId);
+              if (idx >= 0) return idx;
+            }
+          }
+          return pinId;
+        };
+
+        const encodeWires = (wires, nodes) => {
+          const idxMap = new Map(nodes.map((n, i) => [n.id, i]));
+          const nodeByIdx = nodes;
+          const out = [];
+          for (const w of wires) {
+            const fi = idxMap.get(w.fromNodeId);
+            const ti = idxMap.get(w.toNodeId);
+            if (fi == null || ti == null) continue;
+            out.push([
+              fi,
+              encodePin(nodeByIdx[fi], "out", w.fromPin),
+              ti,
+              encodePin(nodeByIdx[ti], "in", w.toPin)
+            ]);
+          }
+          return out;
+        };
+
+        const payload = {
+          c: 3,
+          n: encodeNodes(state.nodes),
+          w: encodeWires(state.wires, state.nodes)
+        };
+
+        if (usedDefs.length > 0) {
+          payload.m = usedDefs.map(def => {
+            const intIdxMap = new Map((def.nodes || []).map((n, i) => [n.id, i]));
+            const encodeSide = (s) => {
+              const idx = COMPACT_PIN_SIDES.indexOf(s || "left");
+              return idx >= 0 ? idx : 0;
+            };
+            const ins = (def.inputs || []).map(p => {
+              const ti = intIdxMap.get(p.targetNodeId) ?? 0;
+              const tNode = def.nodes[ti];
+              return [p.label || "", encodeSide(p.side || "left"), ti, encodePin(tNode, "in", p.targetPin || "out")];
+            });
+            const outs = (def.outputs || []).map(p => {
+              const si = intIdxMap.get(p.sourceNodeId) ?? 0;
+              const sNode = def.nodes[si];
+              return [p.label || "", encodeSide(p.side || "right"), si, encodePin(sNode, "out", p.sourcePin || "out")];
+            });
+            return [
+              def.name || "MOD",
+              ins,
+              outs,
+              encodeNodes(def.nodes || []),
+              encodeWires(def.wires || [], def.nodes || [])
+            ];
+          });
+        }
+        return payload;
+      }
+
+      function decodeCompactSharePayload(raw) {
+        if (!raw || raw.c !== 3 || !Array.isArray(raw.n)) return null;
+        const modIds = (Array.isArray(raw.m) ? raw.m : []).map((_, idx) => `mod_s_${idx + 1}`);
+
+        const decodeNodes = (arr, prefix) => (Array.isArray(arr) ? arr : []).map((row, idx) => {
+          const type = COMPACT_NODE_TYPES[row[0]] || "AND";
+          const obj = {
+            id: `${prefix}_${idx + 1}`,
+            type,
+            x: Number(row[1]) || 0,
+            y: Number(row[2]) || 0,
+            label: row[3] != null ? String(row[3]) : "",
+            value: 0
+          };
+          if (type === "TOGGLE") {
+            obj.value = row[4] ? 1 : 0;
+          } else if (type === "CLOCK") {
+            const cfg = Array.isArray(row[4]) ? row[4] : [1, 1, 0];
+            obj.clockHz = clampClockHz(cfg[0] ?? 1);
+            obj.clockRunning = cfg[1] !== 0;
+            obj.value = cfg[2] ? 1 : 0;
+          } else if (type === "CUSTOM") {
+            const mIdx = Number(row[4]);
+            obj.moduleDefId = modIds[mIdx] || null;
+          }
+          return obj;
+        });
+
+        const rawMods = Array.isArray(raw.m) ? raw.m : [];
+        const moduleDefs = [];
+        const modDefMap = new Map();
+        for (let mIdx = 0; mIdx < rawMods.length; mIdx++) {
+          const mr = rawMods[mIdx];
+          const intNodes = decodeNodes(mr[3], `mn${mIdx}`);
+          const inputs = (Array.isArray(mr[1]) ? mr[1] : []).map((ip, pi) => {
+            const targetNode = intNodes[Number(ip[2])] || intNodes[0];
+            const rawPin = ip[3];
+            let targetPin = "out";
+            if (typeof rawPin === "number") {
+              if (targetNode && (targetNode.type === "TOGGLE" || targetNode.type === "CLOCK")) {
+                targetPin = "out";
+              } else if (targetNode && targetNode.type === "CUSTOM") {
+                const childDef = modDefMap.get(targetNode.moduleDefId);
+                targetPin = childDef && childDef.inputs[rawPin] ? childDef.inputs[rawPin].id : `in_${rawPin}`;
+              } else {
+                targetPin = `in${rawPin}`;
+              }
+            } else if (rawPin != null) {
+              targetPin = String(rawPin);
+            }
+            return {
+              id: `in_${pi}`,
+              label: ip[0] != null ? String(ip[0]) : `IN${pi + 1}`,
+              side: COMPACT_PIN_SIDES[Number(ip[1])] || "left",
+              targetNodeId: targetNode ? targetNode.id : "",
+              targetPin
+            };
+          });
+          const outputs = (Array.isArray(mr[2]) ? mr[2] : []).map((op, po) => {
+            const srcNode = intNodes[Number(op[2])] || intNodes[0];
+            const rawPin = op[3];
+            let sourcePin = "out";
+            if (typeof rawPin === "number") {
+              if (srcNode && srcNode.type === "CUSTOM") {
+                const childDef = modDefMap.get(srcNode.moduleDefId);
+                sourcePin = childDef && childDef.outputs[rawPin] ? childDef.outputs[rawPin].id : `out_${rawPin}`;
+              } else {
+                sourcePin = rawPin === 0 ? "out" : `out_${rawPin}`;
+              }
+            } else if (rawPin != null) {
+              sourcePin = String(rawPin);
+            }
+            return {
+              id: `out_${po}`,
+              label: op[0] != null ? String(op[0]) : `OUT${po + 1}`,
+              side: COMPACT_PIN_SIDES[Number(op[1])] || "right",
+              sourceNodeId: srcNode ? srcNode.id : "",
+              sourcePin
+            };
+          });
+          const defObj = {
+            id: modIds[mIdx],
+            name: String(mr[0] || `MOD${mIdx + 1}`),
+            inputs,
+            outputs,
+            candidateOutputs: cloneDeep(outputs),
+            nodes: intNodes,
+            wires: []
+          };
+          moduleDefs.push(defObj);
+          modDefMap.set(defObj.id, defObj);
+        }
+        const decodeWires = (arr, nodes, prefix) => (Array.isArray(arr) ? arr : []).map((wr, idx) => {
+          const fn = nodes[Number(wr[0])];
+          const tn = nodes[Number(wr[2])];
+          if (!fn || !tn) return null;
+          let fromPin = wr[1];
+          if (typeof fromPin === "number") {
+            if (fn.type === "CUSTOM") {
+              const def = modDefMap.get(fn.moduleDefId);
+              fromPin = def && def.outputs[fromPin] ? def.outputs[fromPin].id : "out";
+            } else {
+              fromPin = "out";
+            }
+          }
+          let toPin = wr[3];
+          if (typeof toPin === "number") {
+            if (tn.type === "CUSTOM") {
+              const def = modDefMap.get(tn.moduleDefId);
+              toPin = def && def.inputs[toPin] ? def.inputs[toPin].id : `in${toPin}`;
+            } else {
+              toPin = `in${toPin}`;
+            }
+          }
+          return {
+            id: `${prefix}_${idx + 1}`,
+            fromNodeId: fn.id,
+            fromPin: String(fromPin || "out"),
+            toNodeId: tn.id,
+            toPin: String(toPin || "in0")
+          };
+        }).filter(Boolean);
+
+        rawMods.forEach((mr, mIdx) => {
+          moduleDefs[mIdx].wires = decodeWires(mr[4], moduleDefs[mIdx].nodes, `mw${mIdx}`);
+        });
+        const nodes = decodeNodes(raw.n, "sn");
+        const wires = decodeWires(raw.w, nodes, "sw");
+        return { version: 2, nodes, wires, moduleDefs };
       }
 
       async function copyPlainText(text) {
@@ -7549,15 +8340,195 @@ CARRY = A & B @ (280, 220)
         }
       }
 
-      saveJsonBtn.addEventListener("click", () => {
-        const data = buildCircuitExportData();
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      function triggerBlobDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "logiclab-circuit.json";
+        a.download = filename;
+        a.style.display = "none";
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      let currentImageSaveBlob = null;
+      let currentImageSaveFilename = "logiclab-circuit.png";
+      let currentImageSaveUrl = null;
+      let currentJsonIoText = "";
+
+      function openImageSaveModal(blob, dataUrl, filename, title) {
+        if (currentImageSaveUrl) {
+          URL.revokeObjectURL(currentImageSaveUrl);
+          currentImageSaveUrl = null;
+        }
+        currentImageSaveBlob = blob;
+        currentImageSaveFilename = filename;
+        imageSaveTitle.textContent = title || "画像を保存";
+        imageSaveImg.src = dataUrl;
+        if (blob) {
+          currentImageSaveUrl = URL.createObjectURL(blob);
+          imageSaveDirectLink.href = currentImageSaveUrl;
+        } else {
+          imageSaveDirectLink.href = dataUrl;
+        }
+        imageSaveDirectLink.download = filename;
+        imageSaveModal.classList.add("visible");
+      }
+
+      async function saveCanvasPng(canvas, filename, shareTitle) {
+        const dataUrl = canvas.toDataURL("image/png");
+        const blob = await new Promise(resolve => {
+          if (canvas.toBlob) {
+            canvas.toBlob(b => resolve(b), "image/png");
+          } else {
+            resolve(null);
+          }
+        });
+
+        if (isStandalone() || isIOSDevice()) {
+          if (blob && typeof File !== "undefined" && navigator.share && navigator.canShare) {
+            try {
+              const file = new File([blob], filename, { type: "image/png" });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: shareTitle });
+                showToast("画像を保存・共有しました");
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          openImageSaveModal(blob, dataUrl, filename, shareTitle);
+          return;
+        }
+
+        if (blob) {
+          triggerBlobDownload(blob, filename);
+        } else {
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+        showToast("PNG画像を保存しました");
+      }
+
+      closeImageSaveBtn.addEventListener("click", () => imageSaveModal.classList.remove("visible"));
+      imageSaveShareBtn.addEventListener("click", async () => {
+        if (!currentImageSaveBlob || typeof File === "undefined" || !navigator.share) {
+          showToast("画像を長押しして「写真に保存」してください");
+          return;
+        }
+        try {
+          const file = new File([currentImageSaveBlob], currentImageSaveFilename, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: currentImageSaveFilename });
+            return;
+          }
+          await navigator.share({ title: currentImageSaveFilename, url: imageSaveImg.src });
+        } catch (err) {
+          if (!err || err.name !== "AbortError") {
+            showToast("画像を長押しして「写真に保存」してください");
+          }
+        }
+      });
+
+      function openJsonIoModal(mode, jsonText = "") {
+        currentJsonIoText = jsonText;
+        jsonIoTextarea.value = jsonText;
+        if (mode === "export") {
+          jsonIoTitle.textContent = "JSONデータ保存";
+          jsonIoHint.textContent = "共有メニューから「ファイルに保存」するか、JSONをコピーしてください。";
+          jsonIoTextarea.readOnly = true;
+          jsonIoTextarea.placeholder = "";
+          jsonIoPickFileBtn.style.display = "none";
+          jsonIoApplyBtn.style.display = "none";
+          jsonIoShareBtn.style.display = "inline-flex";
+          jsonIoCopyBtn.style.display = "inline-flex";
+        } else {
+          jsonIoTitle.textContent = "JSONデータ読込";
+          jsonIoHint.textContent = "「ファイルを選択」するか、JSONテキストを貼り付けて読み込んでください。";
+          jsonIoTextarea.readOnly = false;
+          jsonIoTextarea.placeholder = "{ ... }";
+          jsonIoPickFileBtn.style.display = "inline-flex";
+          jsonIoApplyBtn.style.display = "inline-flex";
+          jsonIoShareBtn.style.display = "none";
+          jsonIoCopyBtn.style.display = "none";
+        }
+        jsonIoModal.classList.add("visible");
+      }
+
+      closeJsonIoBtn.addEventListener("click", () => jsonIoModal.classList.remove("visible"));
+      jsonIoPickFileBtn.addEventListener("click", () => {
+        if (isIOSDevice()) {
+          jsonFileInput.removeAttribute("accept");
+        } else {
+          jsonFileInput.setAttribute("accept", ".json,application/json,text/plain");
+        }
+        jsonFileInput.value = "";
+        jsonFileInput.click();
+      });
+      jsonIoCopyBtn.addEventListener("click", async () => {
+        const ok = await copyPlainText(jsonIoTextarea.value);
+        showToast(ok ? "JSONをクリップボードにコピーしました！" : "コピーに失敗しました。");
+      });
+      jsonIoShareBtn.addEventListener("click", async () => {
+        const text = jsonIoTextarea.value || currentJsonIoText;
+        if (!navigator.share) {
+          const ok = await copyPlainText(text);
+          showToast(ok ? "JSONをコピーしました" : "共有に対応していません");
+          return;
+        }
+        try {
+          await navigator.share({ title: "LogicLab 回路データ (logiclab-circuit.json)", text });
+        } catch (err) {
+          if (!err || err.name !== "AbortError") {
+            const ok = await copyPlainText(text);
+            showToast(ok ? "JSONをコピーしました" : "共有に失敗しました");
+          }
+        }
+      });
+      jsonIoApplyBtn.addEventListener("click", () => {
+        if (!importCircuitJsonString(jsonIoTextarea.value)) {
+          showToast("有効なJSONデータではありません");
+        } else {
+          jsonIoModal.classList.remove("visible");
+        }
+      });
+
+      saveJsonBtn.addEventListener("click", async () => {
+        topMenuPopover.classList.remove("visible");
+        const data = buildCircuitExportData();
+        const jsonStr = JSON.stringify(data, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json" });
+
+        if (isStandalone() || isIOSDevice()) {
+          if (typeof File !== "undefined" && navigator.share && navigator.canShare) {
+            try {
+              const file = new File([blob], "logiclab-circuit.json", { type: "application/json" });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: "LogicLab 回路データ" });
+                showToast("JSONデータを共有・保存しました");
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          if (!isIOSDevice()) {
+            triggerBlobDownload(blob, "logiclab-circuit.json");
+            showToast("JSONファイルを保存しました");
+            return;
+          }
+          openJsonIoModal("export", jsonStr);
+          return;
+        }
+
+        triggerBlobDownload(blob, "logiclab-circuit.json");
+        showToast("JSONファイルを保存しました");
       });
 
       const QRCodeGen = (() => {
@@ -7843,7 +8814,8 @@ CARRY = A & B @ (280, 220)
       })();
 
       function generateShareUrl() {
-        const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(buildCircuitExportData()));
+        const compactPayload = encodeCompactSharePayload();
+        const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
         const nextHash = `#circuit=${compressed}`;
         try {
           history.replaceState(null, "", nextHash);
@@ -7885,7 +8857,7 @@ CARRY = A & B @ (280, 220)
             qrDownloadBtn.disabled = false;
             const quiet = 4;
             const totalModules = qr.size + quiet * 2;
-            const targetPx = 440;
+            const targetPx = 560;
             const scale = Math.max(2, Math.floor(targetPx / totalModules));
             const dim = totalModules * scale;
             qrCanvas.width = dim;
@@ -7913,47 +8885,58 @@ CARRY = A & B @ (280, 220)
         const ok = await copyPlainText(qrUrlInput.value);
         showToast(ok ? "共有URLをクリップボードにコピーしました！" : "コピーに失敗しました。");
       });
-      qrDownloadBtn.addEventListener("click", () => {
-        const url = qrCanvas.toDataURL("image/png");
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "logiclab-qr.png";
-        a.click();
+      qrDownloadBtn.addEventListener("click", async () => {
+        await saveCanvasPng(qrCanvas, "logiclab-qr.png", "LogicLab 共有QRコード");
       });
 
+      function importCircuitJsonString(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          const decoded = parsed && parsed.c === 3 ? decodeCompactSharePayload(parsed) : parsed;
+          const migrated = migrateCircuitData(decoded, { preserveExistingModules: true });
+          if (!migrated) return false;
+          const hadCycle = sanitizeCyclicModules(migrated.moduleDefs);
+          state.nodes = migrated.nodes;
+          state.wires = migrated.wires;
+          state.moduleDefs = migrated.moduleDefs;
+          state.nextId = Math.max(state.nextId, migrated.nextId);
+          state.selectedIds.clear();
+          state.detailMode = false;
+          clearPendingWirePin();
+          pushHistory();
+          runSimulation();
+          renderAll();
+          fitToScreen();
+          showToast(hadCycle ? "循環参照になるため一部モジュールを除外しました" : "回路データを読み込みました");
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
       loadJsonBtn.addEventListener("click", () => {
+        topMenuPopover.classList.remove("visible");
+        if (isIOSDevice() || isStandalone()) {
+          openJsonIoModal("import", "");
+          return;
+        }
+        jsonFileInput.setAttribute("accept", ".json,application/json,text/plain");
         jsonFileInput.value = "";
         jsonFileInput.click();
       });
 
       jsonFileInput.addEventListener("change", e => {
-        const file = e.target.files[0];
+        const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            const migrated = migrateCircuitData(parsed, { preserveExistingModules: true });
-            if (!migrated) return;
-            const hadCycle = sanitizeCyclicModules(migrated.moduleDefs);
-            state.nodes = migrated.nodes;
-            state.wires = migrated.wires;
-            state.moduleDefs = migrated.moduleDefs;
-            state.nextId = Math.max(state.nextId, migrated.nextId);
-            state.selectedIds.clear();
-            state.detailMode = false;
-            clearPendingWirePin();
-            pushHistory();
-            runSimulation();
-            renderAll();
-            fitToScreen();
-            if (hadCycle) {
-              showToast("循環参照になるため配置できません");
-            }
-          } catch (_) {
-            // Invalid JSON ignored safely
+          if (!importCircuitJsonString(ev.target.result)) {
+            showToast("有効なJSONファイルではありません");
+          } else {
+            jsonIoModal.classList.remove("visible");
           }
         };
+        reader.onerror = () => showToast("ファイルの読み込みに失敗しました");
         reader.readAsText(file);
       });
 
@@ -8037,8 +9020,12 @@ CARRY = A & B @ (280, 220)
         ctx.restore();
       }
 
-      exportPngBtn.addEventListener("click", () => {
-        if (state.nodes.length === 0) return;
+      exportPngBtn.addEventListener("click", async () => {
+        topMenuPopover.classList.remove("visible");
+        if (state.nodes.length === 0) {
+          showToast("保存するパーツがありません");
+          return;
+        }
         const pad = 52;
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         for (const n of state.nodes) {
@@ -8145,6 +9132,19 @@ CARRY = A & B @ (280, 220)
             ctx.fillStyle = "#6E6E73";
             ctx.font = "500 10px ui-monospace, monospace";
             ctx.fillText(val.toString(2).padStart(4, "0"), nx + width / 2, ny + height / 2 + 14);
+          } else if (n.type === "CLOCK") {
+            const val = n.value ? 1 : 0;
+            ctx.fillStyle = val ? "#EBF3FC" : "#FFFFFF";
+            ctx.strokeStyle = val ? "#0066CC" : "#1D1D1F";
+            ctx.lineWidth = 2;
+            roundRect(ctx, nx, ny, width, height, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = val ? "#0066CC" : "#1D1D1F";
+            ctx.font = "700 14px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(val), nx + width / 2, ny + height / 2);
           } else {
             ctx.fillStyle = "#FFFFFF";
             ctx.strokeStyle = "#1D1D1F";
@@ -8152,9 +9152,7 @@ CARRY = A & B @ (280, 220)
             roundRect(ctx, nx, ny, width, height, 8);
             ctx.fill();
             ctx.stroke();
-            const title = n.type === "CUSTOM"
-              ? (state.moduleDefs.find(d => d.id === n.moduleDefId)?.name || "MOD")
-              : `${n.value ? 1 : 0}`;
+            const title = state.moduleDefs.find(d => d.id === n.moduleDefId)?.name || "MOD";
             ctx.fillStyle = "#1D1D1F";
             ctx.font = "700 12px ui-monospace, monospace";
             ctx.textAlign = "center";
@@ -8197,11 +9195,7 @@ CARRY = A & B @ (280, 220)
           });
         }
 
-        const url = canvas.toDataURL("image/png");
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "logiclab-circuit.png";
-        a.click();
+        await saveCanvasPng(canvas, "logiclab-circuit.png", "LogicLab 回路図");
       });
 
       function roundRect(ctx, x, y, w, h, r) {
@@ -8279,7 +9273,7 @@ CARRY = A & B @ (280, 220)
         while (i < exprStr.length) {
           const ch = exprStr[i];
           if (/\s/.test(ch)) { i++; continue; }
-          if ("~&|^()".includes(ch)) {
+          if ("~&|^(),.".includes(ch)) {
             tokens.push({ type: ch, val: ch });
             i++;
             continue;
@@ -8297,7 +9291,7 @@ CARRY = A & B @ (280, 220)
         return tokens;
       }
 
-      function parseExprAST(exprStr) {
+      function parseExprAST(exprStr, moduleNamesSet = null) {
         const tokens = tokenizeExpr(exprStr);
         let pos = 0;
         const peek = () => tokens[pos] || null;
@@ -8371,6 +9365,38 @@ CARRY = A & B @ (280, 220)
           }
           if (cur.type === "IDENT") {
             consume("IDENT");
+            if (peek()?.type === "(") {
+              consume("(");
+              const args = [];
+              if (peek()?.type !== ")") {
+                args.push(parseOr());
+                while (peek()?.type === ",") {
+                  consume(",");
+                  args.push(parseOr());
+                }
+              }
+              consume(")");
+              let outSelect = null;
+              if (peek()?.type === ".") {
+                consume(".");
+                outSelect = consume("IDENT").val;
+              }
+              const upper = cur.val.toUpperCase();
+              const shadowedByModule = moduleNamesSet && (moduleNamesSet.has(cur.val) || moduleNamesSet.has(upper));
+              if (!shadowedByModule && !outSelect && GATE_TYPES.has(upper)) {
+                const expectedArgs = upper === "NOT" ? 1 : 2;
+                if (args.length !== expectedArgs) {
+                  throw new Error(`ゲート '${upper}' の引数は ${expectedArgs} 個である必要があります`);
+                }
+                return { kind: "gate", gate: upper, args };
+              }
+              return { kind: "modcall", name: cur.val, args, outSelect };
+            }
+            if (peek()?.type === ".") {
+              consume(".");
+              const pinTok = consume("IDENT");
+              return { kind: "pinref", instName: cur.val, pinName: pinTok.val };
+            }
             return { kind: "var", name: cur.val };
           }
           throw new Error(`予期しないトークン '${cur.val}'`);
@@ -8383,66 +9409,209 @@ CARRY = A & B @ (280, 220)
         return ast;
       }
 
-      function applyHDLToCircuit(code) {
-        const lines = code.split(/\r?\n/);
+      function sanitizeHdlIdent(raw, fallback = "SIG") {
+        let s = String(raw || "").trim();
+        if (s.startsWith("!") || s.startsWith("~")) s = `${s.slice(1)}N`;
+        s = s.replace(/[^A-Za-z0-9_]/g, "_").replace(/^_+|_+$/g, "");
+        if (!s) s = fallback;
+        if (/^[0-9]/.test(s)) s = `_${s}`;
+        return s;
+      }
+
+      function findModulePinByRef(pins, ref) {
+        if (!Array.isArray(pins) || pins.length === 0) return null;
+        if (ref == null || ref === "") return pins[0];
+        const refStr = String(ref);
+        if (/^\d+$/.test(refStr)) {
+          const idx = Number(refStr);
+          if (pins[idx]) return pins[idx];
+        }
+        return (
+          pins.find(p => p.id === refStr || p.label === refStr) ||
+          pins.find(p => sanitizeHdlIdent(p.label, "") === refStr) ||
+          pins.find(p => (p.label || "").toLowerCase() === refStr.toLowerCase()) ||
+          pins.find(p => sanitizeHdlIdent(p.label, "").toLowerCase() === refStr.toLowerCase()) ||
+          null
+        );
+      }
+
+      function parseHDLBlock(rawLines, startIdx = 0, insideModule = false, knownModuleNames = new Set()) {
         let spacingX = 140;
         let spacingY = 90;
         const inputDecls = [];
         const outputDecls = [];
+        const insts = [];
         const assigns = [];
+        const modules = [];
 
-        for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-          const raw = lines[lineIdx].replace(/\/\/.*$/, "").replace(/#.*$/, "").trim();
-          if (!raw) continue;
+        let i = startIdx;
+        while (i < rawLines.length) {
+          const lineNo = i + 1;
+          const raw = rawLines[i].replace(/\/\/.*$/, "").replace(/#.*$/, "").trim();
+          if (!raw) { i++; continue; }
 
-          if (/^spacing\s+/i.test(raw)) {
-            const rest = raw.replace(/^spacing\s+/i, "").trim();
-            const nums = rest.split(",").map(s => Number(s.trim()));
-            if (nums.length >= 1 && !Number.isNaN(nums[0]) && nums[0] > 40) spacingX = nums[0];
-            if (nums.length >= 2 && !Number.isNaN(nums[1]) && nums[1] > 30) spacingY = nums[1];
-            continue;
+          if (insideModule && (raw === "}" || /^endmodule\b/i.test(raw))) {
+            return {
+              nextIndex: i + 1,
+              program: { spacingX, spacingY, inputDecls, outputDecls, insts, assigns, modules }
+            };
           }
 
-          if (/^input\s+/i.test(raw)) {
-            const rest = raw.replace(/^input\s+/i, "");
-            const items = splitTopLevelCommas(rest);
-            for (const item of items) {
-              const { body, coord } = extractTrailingCoord(item);
-              if (!body) throw new Error(`${lineIdx + 1}行目: 入力名が空です`);
-              inputDecls.push({ name: body, coord });
+          const modMatch = raw.match(/^module\s+([A-Za-z0-9_]+)\s*(?:\(([^)]*)\))?\s*(?:->\s*(?:\(([^)]*)\)|([A-Za-z0-9_]+)))?\s*(\{)?\s*$/i);
+          if (modMatch) {
+            if (insideModule) {
+              throw new Error(`${lineNo}行目: module定義を入れ子にはできません`);
             }
-            continue;
-          }
-
-          if (/^output\s+/i.test(raw)) {
-            const rest = raw.replace(/^output\s+/i, "");
-            const items = splitTopLevelCommas(rest);
-            for (const item of items) {
-              const { body, coord } = extractTrailingCoord(item);
-              if (!body) throw new Error(`${lineIdx + 1}行目: 出力名が空です`);
-              outputDecls.push({ name: body, coord });
+            const modName = modMatch[1];
+            const modInputs = modMatch[2]
+              ? splitTopLevelCommas(modMatch[2]).map(s => s.trim()).filter(Boolean)
+              : [];
+            const modOutputsRaw = modMatch[3] != null ? modMatch[3] : (modMatch[4] || "");
+            const modOutputs = modOutputsRaw
+              ? splitTopLevelCommas(modOutputsRaw).map(s => s.trim()).filter(Boolean)
+              : [];
+            let hasBrace = Boolean(modMatch[5]);
+            let bodyStart = i + 1;
+            if (!hasBrace) {
+              while (bodyStart < rawLines.length) {
+                const probe = rawLines[bodyStart].replace(/\/\/.*$/, "").replace(/#.*$/, "").trim();
+                if (!probe) { bodyStart++; continue; }
+                if (probe === "{") {
+                  hasBrace = true;
+                  bodyStart++;
+                }
+                break;
+              }
             }
+            knownModuleNames.add(modName);
+            const sub = parseHDLBlock(rawLines, bodyStart, true, knownModuleNames);
+            if (sub.nextIndex <= bodyStart && hasBrace) {
+              throw new Error(`${lineNo}行目: module '${modName}' の閉じ '}' がありません`);
+            }
+            modules.push({
+              lineNo,
+              name: modName,
+              inputs: modInputs,
+              outputs: modOutputs,
+              body: sub.program
+            });
+            i = sub.nextIndex;
             continue;
           }
 
-          const eqIdx = raw.indexOf("=");
-          if (eqIdx === -1) {
-            throw new Error(`${lineIdx + 1}行目: '=' が見つかりません`);
+          if (raw === "}" && !insideModule) {
+            throw new Error(`${lineNo}行目: 対応する module がない '}' です`);
           }
-          const lhs = raw.slice(0, eqIdx).trim();
-          const rhsRaw = raw.slice(eqIdx + 1).trim();
-          const { body: rhsExpr, coord } = extractTrailingCoord(rhsRaw);
-          if (!lhs || !rhsExpr) throw new Error(`${lineIdx + 1}行目: 代入式が不正です`);
-          const ast = parseExprAST(rhsExpr);
-          assigns.push({ target: lhs, ast, coord });
+
+          // Handle trailing '}' attached to last statement inside a module
+          let stmt = raw;
+          let closedAfterStmt = false;
+          if (insideModule && stmt.endsWith("}")) {
+            stmt = stmt.slice(0, -1).trim();
+            closedAfterStmt = true;
+          }
+
+          if (stmt) {
+            if (/^spacing\s+/i.test(stmt)) {
+              const rest = stmt.replace(/^spacing\s+/i, "").trim();
+              const nums = rest.split(",").map(s => Number(s.trim()));
+              if (nums.length >= 1 && !Number.isNaN(nums[0]) && nums[0] > 40) spacingX = nums[0];
+              if (nums.length >= 2 && !Number.isNaN(nums[1]) && nums[1] > 30) spacingY = nums[1];
+            } else if (/^input\s+/i.test(stmt)) {
+              const rest = stmt.replace(/^input\s+/i, "");
+              const items = splitTopLevelCommas(rest);
+              for (const item of items) {
+                const { body, coord } = extractTrailingCoord(item);
+                if (!body) throw new Error(`${lineNo}行目: 入力名が空です`);
+                inputDecls.push({ name: body, coord });
+              }
+            } else if (/^output\s+/i.test(stmt)) {
+              const rest = stmt.replace(/^output\s+/i, "");
+              const items = splitTopLevelCommas(rest);
+              for (const item of items) {
+                const { body, coord } = extractTrailingCoord(item);
+                if (!body) throw new Error(`${lineNo}行目: 出力名が空です`);
+                outputDecls.push({ name: body, coord });
+              }
+            } else if (/^inst\s+/i.test(stmt)) {
+              const rest = stmt.replace(/^inst\s+/i, "").trim();
+              const eqIdx = rest.indexOf("=");
+              if (eqIdx === -1) throw new Error(`${lineNo}行目: inst文に '=' が必要です`);
+              const instName = rest.slice(0, eqIdx).trim();
+              const rhsRaw = rest.slice(eqIdx + 1).trim();
+              const { body: rhsExpr, coord } = extractTrailingCoord(rhsRaw);
+              if (!instName || !rhsExpr) throw new Error(`${lineNo}行目: inst文が不正です`);
+              const ast = parseExprAST(rhsExpr, knownModuleNames);
+              if (ast.kind !== "modcall") {
+                throw new Error(`${lineNo}行目: inst文の右辺は モジュール名(引数...) 形式で記述してください`);
+              }
+              insts.push({ lineNo, instName, ast, coord });
+            } else {
+              const eqIdx = stmt.indexOf("=");
+              if (eqIdx === -1) {
+                throw new Error(`${lineNo}行目: '=' が見つかりません`);
+              }
+              const lhs = stmt.slice(0, eqIdx).trim();
+              const rhsRaw = stmt.slice(eqIdx + 1).trim();
+              const { body: rhsExpr, coord } = extractTrailingCoord(rhsRaw);
+              if (!lhs || !rhsExpr) throw new Error(`${lineNo}行目: 代入式が不正です`);
+              let targets = [lhs];
+              if (lhs.startsWith("(") && lhs.endsWith(")")) {
+                targets = splitTopLevelCommas(lhs.slice(1, -1)).map(s => s.trim()).filter(Boolean);
+                if (targets.length === 0) throw new Error(`${lineNo}行目: 左辺の出力リストが空です`);
+              }
+              const ast = parseExprAST(rhsExpr, knownModuleNames);
+              if (targets.length > 1 && ast.kind !== "modcall") {
+                throw new Error(`${lineNo}行目: 複数出力の代入はモジュール呼び出しでのみ使用できます`);
+              }
+              assigns.push({ lineNo, targets, target: targets[0], ast, coord });
+            }
+          }
+
+          if (closedAfterStmt) {
+            return {
+              nextIndex: i + 1,
+              program: { spacingX, spacingY, inputDecls, outputDecls, insts, assigns, modules }
+            };
+          }
+          i++;
         }
 
+        if (insideModule) {
+          throw new Error("module定義が閉じられていません（'}' または 'endmodule' が必要です）");
+        }
+        return {
+          nextIndex: i,
+          program: { spacingX, spacingY, inputDecls, outputDecls, insts, assigns, modules }
+        };
+      }
+
+      function buildHDLGraph(program, opts = {}) {
+        const isModule = Boolean(opts.isModule);
+        const spacingX = program.spacingX || 140;
+        const spacingY = program.spacingY || 90;
         const newNodes = [];
         const newWires = [];
         const signalSources = new Map();
+        const instSources = new Map();
         const outputLedNodes = new Map();
 
-        inputDecls.forEach((decl, idx) => {
+        const mergedInputs = [];
+        const seenInNames = new Set();
+        for (const name of (opts.forcedInputs || [])) {
+          if (!seenInNames.has(name)) {
+            seenInNames.add(name);
+            mergedInputs.push({ name, coord: null });
+          }
+        }
+        for (const decl of program.inputDecls) {
+          if (!seenInNames.has(decl.name)) {
+            seenInNames.add(decl.name);
+            mergedInputs.push(decl);
+          }
+        }
+
+        mergedInputs.forEach((decl, idx) => {
           const x = decl.coord ? decl.coord.x : 100;
           const y = decl.coord ? decl.coord.y : 100 + idx * spacingY;
           const n = createNode("TOGGLE", x, y, null, decl.name);
@@ -8450,13 +9619,15 @@ CARRY = A & B @ (280, 220)
           signalSources.set(decl.name, { nodeId: n.id, pinId: "out", node: n });
         });
 
-        outputDecls.forEach((decl, idx) => {
-          const x = decl.coord ? decl.coord.x : 560;
-          const y = decl.coord ? decl.coord.y : 100 + idx * spacingY;
-          const n = createNode("LED", x, y, null, decl.name);
-          newNodes.push(n);
-          outputLedNodes.set(decl.name, n);
-        });
+        if (!isModule) {
+          program.outputDecls.forEach((decl, idx) => {
+            const x = decl.coord ? decl.coord.x : 560;
+            const y = decl.coord ? decl.coord.y : 100 + idx * spacingY;
+            const n = createNode("LED", x, y, null, decl.name);
+            newNodes.push(n);
+            outputLedNodes.set(decl.name, n);
+          });
+        }
 
         function ensureInputSignal(name) {
           if (signalSources.has(name)) return signalSources.get(name);
@@ -8484,58 +9655,241 @@ CARRY = A & B @ (280, 220)
           return false;
         }
 
+        function makeCustomNode(def, x, y, label = "") {
+          const node = {
+            id: genId("n"),
+            type: "CUSTOM",
+            x: snapGrid(x),
+            y: snapGrid(y),
+            label: label || "",
+            value: 0,
+            outputs: {},
+            moduleDefId: def.id,
+            internalState: cloneDeep(def.nodes)
+          };
+          return node;
+        }
+
+        const pendingInputWires = [];
+        const pendingAliases = [];
         let autoGateRow = 0;
-        function buildAstNode(ast, targetHintX, targetHintY, explicitTopCoord) {
-          if (ast.kind === "var") {
-            return ensureInputSignal(ast.name);
+
+        function allocateAstNode(ast, targetHintX, targetHintY, explicitTopCoord) {
+          if (ast.kind === "var" || ast.kind === "pinref") {
+            return null;
+          }
+
+          let gx = explicitTopCoord ? explicitTopCoord.x : targetHintX;
+          let gy = explicitTopCoord ? explicitTopCoord.y : targetHintY;
+          if (!isModule && overlapsAnyLED(gx, gy)) {
+            gx -= spacingX;
+          }
+
+          if (ast.kind === "modcall") {
+            const def = opts.resolveModuleDef(ast.name);
+            if (!def) {
+              throw new Error(`モジュール '${ast.name}' が見つかりません`);
+            }
+            const modNode = makeCustomNode(def, gx, gy, "");
+            newNodes.push(modNode);
+            const args = ast.args || [];
+            if (args.length > def.inputs.length) {
+              throw new Error(`モジュール '${def.name}' の入力数は ${def.inputs.length} 個ですが ${args.length} 個指定されました`);
+            }
+            args.forEach((childAst, idx) => {
+              const cy = args.length <= 1 ? gy : gy + (idx - (args.length - 1) / 2) * spacingY * 0.65;
+              const childRef = allocateAstNode(childAst, gx - spacingX, cy, null);
+              pendingInputWires.push({
+                toNodeId: modNode.id,
+                toPin: def.inputs[idx].id,
+                childAst,
+                childRef
+              });
+            });
+            const outPin = findModulePinByRef(def.outputs, ast.outSelect);
+            if (!outPin) {
+              throw new Error(`モジュール '${def.name}' に出力ピン '${ast.outSelect || 0}' がありません`);
+            }
+            return { nodeId: modNode.id, pinId: outPin.id, node: modNode, def };
           }
 
           const gateType = ast.kind === "gate" ? ast.gate : gateTypeFromBinOp(ast.op);
           const args = ast.kind === "gate" ? ast.args : [ast.left, ast.right];
 
-          let gx = explicitTopCoord ? explicitTopCoord.x : targetHintX;
-          let gy = explicitTopCoord ? explicitTopCoord.y : targetHintY;
-
-          if (overlapsAnyLED(gx, gy)) {
-            gx -= spacingX;
-          }
-
-          const childRefs = args.map((child, idx) => {
+          const childEntries = args.map((childAst, idx) => {
             const cy = args.length === 1 ? gy : gy + (idx === 0 ? -spacingY * 0.4 : spacingY * 0.4);
-            return buildAstNode(child, gx - spacingX, cy, null);
+            return {
+              idx,
+              childAst,
+              childRef: allocateAstNode(childAst, gx - spacingX, cy, null)
+            };
           });
 
           const gateNode = createNode(gateType, gx, gy, null, "");
           newNodes.push(gateNode);
 
-          childRefs.forEach((srcRef, idx) => {
-            newWires.push({
-              id: genId("w"),
-              fromNodeId: srcRef.nodeId,
-              fromPin: srcRef.pinId,
+          childEntries.forEach(({ idx, childAst, childRef }) => {
+            pendingInputWires.push({
               toNodeId: gateNode.id,
-              toPin: `in${idx}`
+              toPin: `in${idx}`,
+              childAst,
+              childRef
             });
           });
 
           return { nodeId: gateNode.id, pinId: "out", node: gateNode };
         }
 
-        for (const assign of assigns) {
-          const led = outputLedNodes.get(assign.target);
+        // Pass 1: Allocate inst modules and assignment nodes
+        for (const stmt of program.insts) {
+          const def = opts.resolveModuleDef(stmt.ast.name);
+          if (!def) {
+            throw new Error(`${stmt.lineNo}行目: モジュール '${stmt.ast.name}' が見つかりません`);
+          }
+          const gx = stmt.coord ? stmt.coord.x : 300;
+          const gy = stmt.coord ? stmt.coord.y : 100 + autoGateRow * spacingY;
+          autoGateRow++;
+          const modNode = makeCustomNode(def, gx, gy, stmt.instName);
+          newNodes.push(modNode);
+          instSources.set(stmt.instName, { node: modNode, def });
+
+          const args = stmt.ast.args || [];
+          if (args.length > def.inputs.length) {
+            throw new Error(`${stmt.lineNo}行目: モジュール '${def.name}' の入力数は ${def.inputs.length} 個です`);
+          }
+          args.forEach((childAst, idx) => {
+            const cy = args.length <= 1 ? gy : gy + (idx - (args.length - 1) / 2) * spacingY * 0.65;
+            const childRef = allocateAstNode(childAst, gx - spacingX, cy, null);
+            pendingInputWires.push({
+              toNodeId: modNode.id,
+              toPin: def.inputs[idx].id,
+              childAst,
+              childRef
+            });
+          });
+        }
+
+        for (const assign of program.assigns) {
+          const firstLed = outputLedNodes.get(assign.target);
           let hintX = 320;
           let hintY = 100 + autoGateRow * spacingY;
           autoGateRow++;
-
-          if (led) {
-            hintX = led.x - spacingX;
-            hintY = led.y - 10;
+          if (firstLed) {
+            hintX = firstLed.x - spacingX;
+            hintY = firstLed.y - 10;
           }
 
-          const srcRef = buildAstNode(assign.ast, hintX, hintY, assign.coord);
-          signalSources.set(assign.target, srcRef);
+          if (assign.targets.length > 1) {
+            const def = opts.resolveModuleDef(assign.ast.name);
+            if (!def) {
+              throw new Error(`${assign.lineNo}行目: モジュール '${assign.ast.name}' が見つかりません`);
+            }
+            const gx = assign.coord ? assign.coord.x : hintX;
+            const gy = assign.coord ? assign.coord.y : hintY;
+            const modNode = makeCustomNode(def, gx, gy, "");
+            newNodes.push(modNode);
 
-          if (led) {
+            const args = assign.ast.args || [];
+            if (args.length > def.inputs.length) {
+              throw new Error(`${assign.lineNo}行目: モジュール '${def.name}' の入力数は ${def.inputs.length} 個です`);
+            }
+            args.forEach((childAst, idx) => {
+              const cy = args.length <= 1 ? gy : gy + (idx - (args.length - 1) / 2) * spacingY * 0.65;
+              const childRef = allocateAstNode(childAst, gx - spacingX, cy, null);
+              pendingInputWires.push({
+                toNodeId: modNode.id,
+                toPin: def.inputs[idx].id,
+                childAst,
+                childRef
+              });
+            });
+
+            assign.targets.forEach((tName, oIdx) => {
+              const outPin = def.outputs[oIdx];
+              if (!outPin) {
+                throw new Error(`${assign.lineNo}行目: モジュール '${def.name}' の出力 ${oIdx + 1} 番目が存在しません`);
+              }
+              signalSources.set(tName, { nodeId: modNode.id, pinId: outPin.id, node: modNode });
+            });
+            continue;
+          }
+
+          if (assign.ast.kind === "var" || assign.ast.kind === "pinref") {
+            pendingAliases.push({ target: assign.target, ast: assign.ast, lineNo: assign.lineNo });
+          } else {
+            const topRef = allocateAstNode(assign.ast, hintX, hintY, assign.coord);
+            signalSources.set(assign.target, topRef);
+          }
+        }
+
+        function resolveAstSignalRef(ast, preAllocatedRef = null) {
+          if (preAllocatedRef) return preAllocatedRef;
+          if (ast.kind === "var") {
+            return ensureInputSignal(ast.name);
+          }
+          if (ast.kind === "pinref") {
+            const inst = instSources.get(ast.instName);
+            if (!inst) {
+              throw new Error(`インスタンス '${ast.instName}' が見つかりません`);
+            }
+            const outPin = findModulePinByRef(inst.def.outputs, ast.pinName);
+            if (!outPin) {
+              throw new Error(`モジュール '${inst.def.name}' に出力ピン '${ast.pinName}' がありません`);
+            }
+            return { nodeId: inst.node.id, pinId: outPin.id, node: inst.node };
+          }
+          return null;
+        }
+
+        // Resolve alias chains (e.g., Y = U1.S or Y = A)
+        let aliasRemaining = [...pendingAliases];
+        for (let pass = 0; pass <= pendingAliases.length; pass++) {
+          const nextRemaining = [];
+          let progressed = false;
+          for (const item of aliasRemaining) {
+            if (item.ast.kind === "var" && !signalSources.has(item.ast.name)) {
+              const isAliasTarget = aliasRemaining.some(other => other.target === item.ast.name);
+              if (isAliasTarget) {
+                nextRemaining.push(item);
+                continue;
+              }
+            }
+            const resolved = resolveAstSignalRef(item.ast);
+            if (resolved) {
+              signalSources.set(item.target, resolved);
+              progressed = true;
+            }
+          }
+          aliasRemaining = nextRemaining;
+          if (aliasRemaining.length === 0 || !progressed) break;
+        }
+        for (const item of aliasRemaining) {
+          const resolved = resolveAstSignalRef(item.ast);
+          if (resolved) signalSources.set(item.target, resolved);
+        }
+
+        // Pass 2: Connect all queued input wires (handles feedback and forward signals)
+        const wiredTargetPins = new Set();
+        for (const edge of pendingInputWires) {
+          const srcRef = resolveAstSignalRef(edge.childAst, edge.childRef);
+          if (!srcRef) continue;
+          const targetKey = `${edge.toNodeId}:${edge.toPin}`;
+          if (wiredTargetPins.has(targetKey)) continue;
+          wiredTargetPins.add(targetKey);
+          newWires.push({
+            id: genId("w"),
+            fromNodeId: srcRef.nodeId,
+            fromPin: srcRef.pinId,
+            toNodeId: edge.toNodeId,
+            toPin: edge.toPin
+          });
+        }
+
+        // Connect output LEDs for top-level circuit
+        if (!isModule) {
+          for (const [outName, led] of outputLedNodes.entries()) {
+            const srcRef = signalSources.get(outName);
+            if (!srcRef) continue;
             newWires.push({
               id: genId("w"),
               fromNodeId: srcRef.nodeId,
@@ -8546,8 +9900,137 @@ CARRY = A & B @ (280, 220)
           }
         }
 
-        state.nodes = newNodes;
-        state.wires = newWires;
+        return { nodes: newNodes, wires: newWires, signalSources };
+      }
+
+      function applyHDLToCircuit(code) {
+        const rawLines = code.split(/\r?\n/);
+        const existingNames = new Set(state.moduleDefs.map(d => d.name));
+        const { program } = parseHDLBlock(rawLines, 0, false, existingNames);
+
+        const stagedDefs = cloneDeep(state.moduleDefs);
+        const hdlDefsByName = new Map();
+        const buildingNames = new Set();
+
+        function findStagedModuleDef(name) {
+          if (hdlDefsByName.has(name)) return hdlDefsByName.get(name);
+          const lower = name.toLowerCase();
+          for (const [k, v] of hdlDefsByName.entries()) {
+            if (k.toLowerCase() === lower) return v;
+          }
+          return (
+            stagedDefs.find(d => d.name === name) ||
+            stagedDefs.find(d => d.name.toLowerCase() === lower) ||
+            stagedDefs.find(d => sanitizeHdlIdent(d.name, "") === name) ||
+            null
+          );
+        }
+
+        for (const modDecl of program.modules) {
+          const key = modDecl.name.toLowerCase();
+          if (buildingNames.has(key)) {
+            throw new Error(`循環参照になるためモジュール '${modDecl.name}' を定義できません`);
+          }
+          buildingNames.add(key);
+
+          const existingDef = stagedDefs.find(d => d.name === modDecl.name);
+          const defId = existingDef ? existingDef.id : genId("mod");
+
+          const bodyGraph = buildHDLGraph(modDecl.body, {
+            isModule: true,
+            forcedInputs: modDecl.inputs,
+            resolveModuleDef: (refName) => {
+              if (refName.toLowerCase() === key) {
+                throw new Error(`循環参照になるためモジュール '${modDecl.name}' を自身の中に配置できません`);
+              }
+              return findStagedModuleDef(refName);
+            }
+          });
+
+          const finalInputNames = [];
+          const seenIn = new Set();
+          for (const name of [...modDecl.inputs, ...modDecl.body.inputDecls.map(d => d.name)]) {
+            if (!seenIn.has(name)) {
+              seenIn.add(name);
+              finalInputNames.push(name);
+            }
+          }
+          // Include any implicitly created TOGGLE inputs inside module body
+          for (const bn of bodyGraph.nodes) {
+            if (bn.type === "TOGGLE" && bn.label && !seenIn.has(bn.label)) {
+              seenIn.add(bn.label);
+              finalInputNames.push(bn.label);
+            }
+          }
+
+          let finalOutputNames = [];
+          const seenOut = new Set();
+          for (const name of [...modDecl.outputs, ...modDecl.body.outputDecls.map(d => d.name)]) {
+            if (!seenOut.has(name)) {
+              seenOut.add(name);
+              finalOutputNames.push(name);
+            }
+          }
+          if (finalOutputNames.length === 0 && modDecl.body.assigns.length > 0) {
+            finalOutputNames = [...modDecl.body.assigns[modDecl.body.assigns.length - 1].targets];
+          }
+
+          const defInputs = finalInputNames.map((name, idx) => {
+            const toggleNode = bodyGraph.nodes.find(n => n.type === "TOGGLE" && n.label === name);
+            return {
+              id: `in_${idx}`,
+              label: name,
+              side: "left",
+              targetNodeId: toggleNode ? toggleNode.id : "",
+              targetPin: "out"
+            };
+          });
+
+          const defOutputs = finalOutputNames.map((name, idx) => {
+            const srcRef = bodyGraph.signalSources.get(name);
+            if (!srcRef) {
+              throw new Error(`モジュール '${modDecl.name}' の出力 '${name}' が定義されていません`);
+            }
+            return {
+              id: `out_${idx}`,
+              label: name,
+              side: "right",
+              sourceNodeId: srcRef.nodeId,
+              sourcePin: srcRef.pinId
+            };
+          });
+
+          const builtDef = {
+            id: defId,
+            name: modDecl.name,
+            inputs: defInputs,
+            outputs: defOutputs,
+            candidateOutputs: cloneDeep(defOutputs),
+            nodes: bodyGraph.nodes,
+            wires: bodyGraph.wires
+          };
+
+          const idxInStaged = stagedDefs.findIndex(d => d.id === defId);
+          if (idxInStaged >= 0) stagedDefs[idxInStaged] = builtDef;
+          else stagedDefs.push(builtDef);
+
+          // Verify no cycle introduced against stagedDefs
+          if (builtDef.nodes.some(n => n.type === "CUSTOM" && n.moduleDefId && doesModuleContain(n.moduleDefId, builtDef.id, stagedDefs))) {
+            throw new Error(`循環参照になるためモジュール '${modDecl.name}' を定義できません`);
+          }
+
+          hdlDefsByName.set(modDecl.name, builtDef);
+          buildingNames.delete(key);
+        }
+
+        const topGraph = buildHDLGraph(program, {
+          isModule: false,
+          resolveModuleDef: (refName) => findStagedModuleDef(refName)
+        });
+
+        state.moduleDefs = stagedDefs;
+        state.nodes = topGraph.nodes;
+        state.wires = topGraph.wires;
         state.selectedIds.clear();
         state.detailMode = false;
         clearPendingWirePin();
@@ -8558,121 +10041,359 @@ CARRY = A & B @ (280, 220)
       }
 
       function generateHDLFromCircuit() {
-        const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
-        const incoming = new Map();
-        const fanOutCount = new Map();
-
-        for (const w of state.wires) {
-          incoming.set(`${w.toNodeId}:${w.toPin}`, w);
-          fanOutCount.set(w.fromNodeId, (fanOutCount.get(w.fromNodeId) || 0) + 1);
+        const usedDefs = collectReferencedModuleDefs(state.nodes, state.moduleDefs);
+        const usedDefNames = new Map();
+        const takenModNames = new Set();
+        for (const def of usedDefs) {
+          let base = sanitizeHdlIdent(def.name, "MOD");
+          if (GATE_TYPES.has(base.toUpperCase())) base = `MOD_${base}`;
+          let candidate = base;
+          let k = 2;
+          while (takenModNames.has(candidate.toLowerCase())) {
+            candidate = `${base}_${k++}`;
+          }
+          takenModNames.add(candidate.toLowerCase());
+          usedDefNames.set(def.id, candidate);
         }
 
-        const inputs = state.nodes.filter(n => n.type === "TOGGLE" || n.type === "CLOCK")
-          .sort((a, b) => a.y - b.y || a.x - b.x);
-        const outputs = state.nodes.filter(n => n.type === "LED")
-          .sort((a, b) => a.y - b.y || a.x - b.x);
+        function emitGraphHDL(nodes, wires, options = {}) {
+          const defLookup = new Map((state.moduleDefs || []).map(d => [d.id, d]));
+          const nodeMap = new Map(nodes.map(n => [n.id, n]));
+          const incoming = new Map();
+          const fanOutCount = new Map();
 
-        const lines = ["spacing 140, 90"];
+          for (const w of wires) {
+            incoming.set(`${w.toNodeId}:${w.toPin}`, w);
+            fanOutCount.set(w.fromNodeId, (fanOutCount.get(w.fromNodeId) || 0) + 1);
+          }
 
-        if (inputs.length > 0) {
-          const inList = inputs.map((n, i) => {
-            const name = n.label || `IN${i + 1}`;
-            return `${name} @ (${Math.round(n.x)}, ${Math.round(n.y)})`;
-          });
-          lines.push(`input ${inList.join(", ")}`);
-        }
-
-        if (outputs.length > 0) {
-          const outList = outputs.map((n, i) => {
-            const name = n.label || `OUT${i + 1}`;
-            return `${name} @ (${Math.round(n.x)}, ${Math.round(n.y)})`;
-          });
-          lines.push(`output ${outList.join(", ")}`);
-        }
-
-        lines.push("");
-
-        const nameOfNode = new Map();
-        inputs.forEach((n, i) => nameOfNode.set(n.id, n.label || `IN${i + 1}`));
-
-        const emittedAssigns = [];
-        const visiting = new Set();
-        const intermediateNames = new Map();
-        let wIdx = 1;
-
-        function exprForNode(node, isTopLevelAssign = false) {
-          if (!node) return "0";
-          if (nameOfNode.has(node.id)) return nameOfNode.get(node.id);
-          if (intermediateNames.has(node.id) && !isTopLevelAssign) return intermediateNames.get(node.id);
-          if (visiting.has(node.id)) return node.label || node.id;
-
-          visiting.add(node.id);
-          const getArg = (pinId) => {
-            const w = incoming.get(`${node.id}:${pinId}`);
-            if (!w) return "0";
-            return exprForNode(nodeMap.get(w.fromNodeId), false);
+          const usedScopeIdents = new Set();
+          const allocUniqueIdent = (raw, fallback) => {
+            const base = sanitizeHdlIdent(raw, fallback);
+            let cand = base;
+            let n = 2;
+            while (usedScopeIdents.has(cand)) {
+              cand = `${base}_${n++}`;
+            }
+            usedScopeIdents.add(cand);
+            return cand;
           };
 
-          let expr = "0";
-          const wrapIfCompound = (s) => (/[&|^]/.test(s) && !(s.startsWith("(") && s.endsWith(")")) && !(s.startsWith("~(") && s.endsWith(")"))) ? `(${s})` : s;
+          const inputs = nodes.filter(n => n.type === "TOGGLE" || n.type === "CLOCK")
+            .sort((a, b) => a.y - b.y || a.x - b.x);
+          const outputs = nodes.filter(n => n.type === "LED")
+            .sort((a, b) => a.y - b.y || a.x - b.x);
 
-          if (node.type === "NOT") {
-            const a = getArg("in0");
-            expr = `~${wrapIfCompound(a)}`;
-          } else if (node.type === "AND") {
-            expr = `(${getArg("in0")} & ${getArg("in1")})`;
-          } else if (node.type === "OR") {
-            expr = `(${getArg("in0")} | ${getArg("in1")})`;
-          } else if (node.type === "XOR") {
-            expr = `(${getArg("in0")} ^ ${getArg("in1")})`;
-          } else if (node.type === "NAND") {
-            expr = `~(${getArg("in0")} & ${getArg("in1")})`;
-          } else if (node.type === "NOR") {
-            expr = `~(${getArg("in0")} | ${getArg("in1")})`;
-          } else if (node.type === "XNOR") {
-            expr = `~(${getArg("in0")} ^ ${getArg("in1")})`;
+          const bodyLines = [];
+          const nameOfNode = new Map();
+          const directPinArgName = new Map();
+
+          if (options.moduleDef) {
+            options.moduleDef.inputs.forEach((inp, i) => {
+              const inIdent = options.inIdents[i];
+              usedScopeIdents.add(inIdent);
+              if (inp.targetPin === "out") {
+                nameOfNode.set(inp.targetNodeId, inIdent);
+              } else {
+                directPinArgName.set(`${inp.targetNodeId}:${inp.targetPin}`, inIdent);
+              }
+            });
           } else {
-            expr = node.label || node.type;
-          }
-          visiting.delete(node.id);
-
-          if (isTopLevelAssign && expr.startsWith("(") && expr.endsWith(")") && !expr.startsWith("~(")) {
-            let d = 0, balanced = true;
-            for (let i = 0; i < expr.length - 1; i++) {
-              if (expr[i] === "(") d++;
-              else if (expr[i] === ")") d--;
-              if (d === 0) { balanced = false; break; }
+            if (inputs.length > 0) {
+              const inList = inputs.map((n, i) => {
+                const name = allocUniqueIdent(n.label, `IN${i + 1}`);
+                nameOfNode.set(n.id, name);
+                return `${name} @ (${Math.round(n.x)}, ${Math.round(n.y)})`;
+              });
+              bodyLines.push(`input ${inList.join(", ")}`);
             }
-            if (balanced) expr = expr.slice(1, -1);
+            if (outputs.length > 0) {
+              const outList = outputs.map((n, i) => {
+                const name = allocUniqueIdent(n.label, `OUT${i + 1}`);
+                nameOfNode.set(n.id, name);
+                return `${name} @ (${Math.round(n.x)}, ${Math.round(n.y)})`;
+              });
+              bodyLines.push(`output ${outList.join(", ")}`);
+            }
+            bodyLines.push("");
           }
 
-          if (!isTopLevelAssign && (fanOutCount.get(node.id) || 0) > 1) {
-            const wName = node.label || `W${wIdx++}`;
-            intermediateNames.set(node.id, wName);
-            emittedAssigns.push(`${wName} = ${expr} @ (${Math.round(node.x)}, ${Math.round(node.y)})`);
-            return wName;
+          // Detect nodes that participate in feedback cycles so we pre-name them cleanly
+          const cycleNodes = new Set();
+          const dfsState = new Map(); // 0/undef=unvisited, 1=visiting, 2=done
+          function markCycles(nodeId) {
+            const st = dfsState.get(nodeId) || 0;
+            if (st === 1) {
+              cycleNodes.add(nodeId);
+              return;
+            }
+            if (st === 2) return;
+            dfsState.set(nodeId, 1);
+            for (const w of wires) {
+              if (w.toNodeId === nodeId && w.fromNodeId !== nodeId) {
+                markCycles(w.fromNodeId);
+              } else if (w.toNodeId === nodeId && w.fromNodeId === nodeId) {
+                cycleNodes.add(nodeId);
+              }
+            }
+            dfsState.set(nodeId, 2);
           }
-          return expr;
+          for (const n of nodes) markCycles(n.id);
+
+          const emittedAssigns = [];
+          const customInstNames = new Map();
+          const emittedInstIds = new Set();
+          const intermediateNames = new Map();
+          let wIdx = 1;
+          let mIdx = 1;
+
+          // Pre-assign names for CUSTOM nodes used via inst (multi-output, cyclic, or fan-out > 1)
+          const customNodes = nodes.filter(n => n.type === "CUSTOM").sort((a, b) => a.y - b.y || a.x - b.x);
+          for (const cn of customNodes) {
+            const def = defLookup.get(cn.moduleDefId);
+            if (!def) continue;
+            const useInst = def.outputs.length !== 1 || cycleNodes.has(cn.id) || (fanOutCount.get(cn.id) || 0) > 1;
+            if (useInst) {
+              customInstNames.set(cn.id, allocUniqueIdent(cn.label, `U${mIdx++}`));
+            }
+          }
+
+          // Pre-assign signal names for cyclic primitive gates
+          for (const cid of cycleNodes) {
+            const cn = nodeMap.get(cid);
+            if (cn && cn.type !== "CUSTOM" && !nameOfNode.has(cid)) {
+              intermediateNames.set(cid, allocUniqueIdent(cn.label, `L${wIdx++}`));
+            }
+          }
+
+          const visiting = new Set();
+
+          function getPinRefExpr(nodeId, pinId, allowSkipVisiting = false) {
+            const directKey = `${nodeId}:${pinId}`;
+            if (directPinArgName.has(directKey)) return directPinArgName.get(directKey);
+            const w = incoming.get(directKey);
+            if (!w) return "0";
+            const src = nodeMap.get(w.fromNodeId);
+            if (!src) return "0";
+            if (src.type === "CUSTOM") {
+              const def = defLookup.get(src.moduleDefId);
+              const instName = customInstNames.get(src.id);
+              if (instName && def) {
+                ensureCustomInstEmitted(src);
+                const outPin = findModulePinByRef(def.outputs, w.fromPin) || def.outputs[0];
+                const pinHdl = outPin ? sanitizeHdlIdent(outPin.label, outPin.id) : "0";
+                return `${instName}.${pinHdl}`;
+              }
+            }
+            if (nameOfNode.has(src.id)) return nameOfNode.get(src.id);
+            if (intermediateNames.has(src.id)) {
+              const sig = intermediateNames.get(src.id);
+              if (!allowSkipVisiting && !visiting.has(src.id) && !emittedCyclicGates.has(src.id) && cycleNodes.has(src.id)) {
+                emitCyclicGate(src);
+              }
+              return sig;
+            }
+            return exprForNode(src, false, w.fromPin);
+          }
+
+          const emittedCyclicGates = new Set();
+          function emitCyclicGate(node) {
+            if (emittedCyclicGates.has(node.id)) return;
+            emittedCyclicGates.add(node.id);
+            const sigName = intermediateNames.get(node.id);
+            const expr = buildNodeExpr(node, true);
+            emittedAssigns.push(`${sigName} = ${expr} @ (${Math.round(node.x)}, ${Math.round(node.y)})`);
+          }
+
+          function ensureCustomInstEmitted(cn) {
+            if (emittedInstIds.has(cn.id)) return;
+            emittedInstIds.add(cn.id);
+            const def = defLookup.get(cn.moduleDefId);
+            const instName = customInstNames.get(cn.id);
+            if (!def || !instName) return;
+            const modHdlName = usedDefNames.get(def.id) || sanitizeHdlIdent(def.name, "MOD");
+            const argExprs = def.inputs.map(ip => getPinRefExpr(cn.id, ip.id));
+            emittedAssigns.push(`inst ${instName} = ${modHdlName}(${argExprs.join(", ")}) @ (${Math.round(cn.x)}, ${Math.round(cn.y)})`);
+          }
+
+          function buildNodeExpr(node, isTopLevelAssign = false, fromPinId = "out") {
+            if (!node) return "0";
+            visiting.add(node.id);
+            const getArg = (pinId) => getPinRefExpr(node.id, pinId);
+            const wrapIfCompound = (s) => (/[&|^]/.test(s) && !(s.startsWith("(") && s.endsWith(")")) && !(s.startsWith("~(") && s.endsWith(")"))) ? `(${s})` : s;
+
+            let expr = "0";
+            if (node.type === "NOT") {
+              expr = `~${wrapIfCompound(getArg("in0"))}`;
+            } else if (node.type === "AND") {
+              expr = `(${getArg("in0")} & ${getArg("in1")})`;
+            } else if (node.type === "OR") {
+              expr = `(${getArg("in0")} | ${getArg("in1")})`;
+            } else if (node.type === "XOR") {
+              expr = `(${getArg("in0")} ^ ${getArg("in1")})`;
+            } else if (node.type === "NAND") {
+              expr = `~(${getArg("in0")} & ${getArg("in1")})`;
+            } else if (node.type === "NOR") {
+              expr = `~(${getArg("in0")} | ${getArg("in1")})`;
+            } else if (node.type === "XNOR") {
+              expr = `~(${getArg("in0")} ^ ${getArg("in1")})`;
+            } else if (node.type === "CUSTOM") {
+              const def = defLookup.get(node.moduleDefId);
+              if (def) {
+                const modHdlName = usedDefNames.get(def.id) || sanitizeHdlIdent(def.name, "MOD");
+                const argExprs = def.inputs.map(ip => getArg(ip.id));
+                const outPin = def.outputs.length > 1 ? findModulePinByRef(def.outputs, fromPinId) : null;
+                const suffix = outPin ? `.${sanitizeHdlIdent(outPin.label, outPin.id)}` : "";
+                expr = `${modHdlName}(${argExprs.join(", ")})${suffix}`;
+              } else {
+                expr = sanitizeHdlIdent(node.label, "MOD");
+              }
+            } else {
+              expr = sanitizeHdlIdent(node.label, node.type);
+            }
+            visiting.delete(node.id);
+
+            if (isTopLevelAssign && expr.startsWith("(") && expr.endsWith(")") && !expr.startsWith("~(")) {
+              let d = 0, balanced = true;
+              for (let i = 0; i < expr.length - 1; i++) {
+                if (expr[i] === "(") d++;
+                else if (expr[i] === ")") d--;
+                if (d === 0) { balanced = false; break; }
+              }
+              if (balanced) expr = expr.slice(1, -1);
+            }
+            return expr;
+          }
+
+          function exprForNode(node, isTopLevelAssign = false, fromPinId = "out") {
+            if (!node) return "0";
+            if (nameOfNode.has(node.id)) return nameOfNode.get(node.id);
+            if (intermediateNames.has(node.id) && !isTopLevelAssign) {
+              if (cycleNodes.has(node.id) && !visiting.has(node.id) && !emittedCyclicGates.has(node.id)) {
+                emitCyclicGate(node);
+              }
+              return intermediateNames.get(node.id);
+            }
+            if (visiting.has(node.id)) return intermediateNames.get(node.id) || sanitizeHdlIdent(node.label, node.id);
+
+            if (node.type === "CUSTOM" && customInstNames.has(node.id)) {
+              const def = defLookup.get(node.moduleDefId);
+              ensureCustomInstEmitted(node);
+              const outPin = def ? (findModulePinByRef(def.outputs, fromPinId) || def.outputs[0]) : null;
+              const pinHdl = outPin ? sanitizeHdlIdent(outPin.label, outPin.id) : "0";
+              return `${customInstNames.get(node.id)}.${pinHdl}`;
+            }
+
+            const expr = buildNodeExpr(node, isTopLevelAssign, fromPinId);
+            if (!isTopLevelAssign && (fanOutCount.get(node.id) || 0) > 1) {
+              const wName = allocUniqueIdent(node.label, `W${wIdx++}`);
+              intermediateNames.set(node.id, wName);
+              emittedAssigns.push(`${wName} = ${expr} @ (${Math.round(node.x)}, ${Math.round(node.y)})`);
+              return wName;
+            }
+            return expr;
+          }
+
+          // Emit inst custom nodes first (in case some aren't pulled by outputs yet)
+          for (const cn of customNodes) {
+            if (customInstNames.has(cn.id)) {
+              ensureCustomInstEmitted(cn);
+            }
+          }
+
+          // Emit any cyclic gates not yet emitted
+          for (const cid of cycleNodes) {
+            const cn = nodeMap.get(cid);
+            if (cn && cn.type !== "CUSTOM" && intermediateNames.has(cid)) {
+              emitCyclicGate(cn);
+            }
+          }
+
+          if (options.moduleDef) {
+            options.moduleDef.outputs.forEach((outPin, idx) => {
+              const outIdent = options.outIdents[idx];
+              const src = nodeMap.get(outPin.sourceNodeId);
+              if (!src) return;
+              if (src.type === "LED") {
+                const w = incoming.get(`${src.id}:in0`);
+                const driver = w ? nodeMap.get(w.fromNodeId) : null;
+                if (!driver) return;
+                const expr = exprForNode(driver, true, w.fromPin);
+                emittedAssigns.push(`${outIdent} = ${expr} @ (${Math.round(driver.x)}, ${Math.round(driver.y)})`);
+              } else if (nameOfNode.has(src.id)) {
+                emittedAssigns.push(`${outIdent} = ${nameOfNode.get(src.id)}`);
+              } else if (src.type === "CUSTOM" && customInstNames.has(src.id)) {
+                const expr = exprForNode(src, true, outPin.sourcePin);
+                emittedAssigns.push(`${outIdent} = ${expr}`);
+              } else if (intermediateNames.has(src.id)) {
+                if (cycleNodes.has(src.id) && !emittedCyclicGates.has(src.id)) emitCyclicGate(src);
+                emittedAssigns.push(`${outIdent} = ${intermediateNames.get(src.id)}`);
+              } else {
+                const expr = exprForNode(src, true, outPin.sourcePin);
+                intermediateNames.set(src.id, outIdent);
+                emittedAssigns.push(`${outIdent} = ${expr} @ (${Math.round(src.x)}, ${Math.round(src.y)})`);
+              }
+            });
+          } else {
+            outputs.forEach((led, idx) => {
+              const outName = nameOfNode.get(led.id) || `OUT${idx + 1}`;
+              const w = incoming.get(`${led.id}:in0`);
+              if (!w) return;
+              const driver = nodeMap.get(w.fromNodeId);
+              if (!driver) return;
+              if (nameOfNode.has(driver.id)) {
+                emittedAssigns.push(`${outName} = ${nameOfNode.get(driver.id)}`);
+              } else if (driver.type === "CUSTOM" && customInstNames.has(driver.id)) {
+                const expr = exprForNode(driver, true, w.fromPin);
+                emittedAssigns.push(`${outName} = ${expr}`);
+              } else if (intermediateNames.has(driver.id)) {
+                if (cycleNodes.has(driver.id) && !emittedCyclicGates.has(driver.id)) emitCyclicGate(driver);
+                emittedAssigns.push(`${outName} = ${intermediateNames.get(driver.id)}`);
+              } else {
+                const expr = exprForNode(driver, true, w.fromPin);
+                intermediateNames.set(driver.id, outName);
+                emittedAssigns.push(`${outName} = ${expr} @ (${Math.round(driver.x)}, ${Math.round(driver.y)})`);
+              }
+            });
+          }
+
+          bodyLines.push(...emittedAssigns);
+          return bodyLines;
         }
 
-        outputs.forEach((led, idx) => {
-          const outName = led.label || `OUT${idx + 1}`;
-          const w = incoming.get(`${led.id}:in0`);
-          if (!w) return;
-          const driver = nodeMap.get(w.fromNodeId);
-          if (!driver) return;
-          if (nameOfNode.has(driver.id)) {
-            emittedAssigns.push(`${outName} = ${nameOfNode.get(driver.id)}`);
-          } else if (intermediateNames.has(driver.id)) {
-            emittedAssigns.push(`${outName} = ${intermediateNames.get(driver.id)}`);
-          } else {
-            const expr = exprForNode(driver, true);
-            intermediateNames.set(driver.id, outName);
-            emittedAssigns.push(`${outName} = ${expr} @ (${Math.round(driver.x)}, ${Math.round(driver.y)})`);
+        const lines = ["spacing 140, 90"];
+        if (usedDefs.length > 0) {
+          lines.push("");
+          for (const def of usedDefs) {
+            const modName = usedDefNames.get(def.id);
+            const usedInMod = new Set();
+            const uniqModIdent = (raw, fb) => {
+              let b = sanitizeHdlIdent(raw, fb);
+              let c = b;
+              let k = 2;
+              while (usedInMod.has(c)) c = `${b}_${k++}`;
+              usedInMod.add(c);
+              return c;
+            };
+            const inIdents = (def.inputs || []).map((p, i) => uniqModIdent(p.label, `IN${i + 1}`));
+            const outIdents = (def.outputs || []).map((p, i) => uniqModIdent(p.label, `OUT${i + 1}`));
+            const outHeader = outIdents.length > 0 ? ` -> (${outIdents.join(", ")})` : "";
+            lines.push(`module ${modName}(${inIdents.join(", ")})${outHeader} {`);
+            const modBody = emitGraphHDL(def.nodes || [], def.wires || [], {
+              moduleDef: def,
+              inIdents,
+              outIdents
+            });
+            for (const bl of modBody) {
+              if (bl) lines.push(`  ${bl}`);
+            }
+            lines.push("}");
+            lines.push("");
           }
-        });
+        }
 
-        lines.push(...emittedAssigns);
+        const topLines = emitGraphHDL(state.nodes, state.wires);
+        lines.push(...topLines);
         return lines.join("\n").trim();
       }
 
@@ -8752,7 +10473,7 @@ CARRY = A & B @ (280, 220)
         copyToClipboard(HDL_MANUAL_MD, hdlManualCopyStatus, "マニュアル（Markdown）をコピーしました。");
       });
 
-      [truthTableModal, moduleModal, hdlModal, iosInstallModal, helpModal, confirmModal, qrModal].forEach(backdrop => {
+      [truthTableModal, moduleModal, hdlModal, iosInstallModal, helpModal, confirmModal, qrModal, imageSaveModal, jsonIoModal, customPresetModal].forEach(backdrop => {
         backdrop.addEventListener("click", e => {
           if (e.target === backdrop) {
             if (backdrop === moduleModal) {
@@ -8772,6 +10493,9 @@ CARRY = A & B @ (280, 220)
         helpModal.classList.remove("visible");
         confirmModal.classList.remove("visible");
         qrModal.classList.remove("visible");
+        imageSaveModal.classList.remove("visible");
+        jsonIoModal.classList.remove("visible");
+        customPresetModal.classList.remove("visible");
         hideRenamePopover();
         hideClockConfigPopover();
       }
@@ -9058,6 +10782,10 @@ CARRY = A & B @ (280, 220)
         if (typeof hideClockConfigPopover === "function") hideClockConfigPopover();
         if (typeof hideRenamePopover === "function") hideRenamePopover();
         clearPendingWirePin();
+        if (state.selectMode) {
+          state.selectMode = false;
+          selectModeBtn.classList.remove("active");
+        }
         if (state.marqueeMode) {
           state.marqueeMode = false;
           marqueeModeBtn.classList.remove("active");
@@ -9132,7 +10860,8 @@ CARRY = A & B @ (280, 220)
           }
           if (!jsonStr || typeof jsonStr !== "string") return null;
           const parsed = JSON.parse(jsonStr);
-          const migrated = migrateCircuitData(parsed, { preserveExistingModules: false });
+          const decoded = parsed && parsed.c === 3 ? decodeCompactSharePayload(parsed) : parsed;
+          const migrated = migrateCircuitData(decoded, { preserveExistingModules: false });
           if (!migrated || !Array.isArray(migrated.nodes)) return null;
           sanitizeCyclicModules(migrated.moduleDefs);
           return migrated;
@@ -9164,6 +10893,7 @@ CARRY = A & B @ (280, 220)
       });
 
       function initApp() {
+        renderCustomPresetUI();
         const shared = parseCircuitFromUrlHash();
         if (shared) {
           applySharedCircuitData(shared, true);
