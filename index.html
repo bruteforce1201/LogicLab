@@ -2392,14 +2392,14 @@
         <button id="closeImageSaveBtn" type="button">閉じる</button>
       </div>
       <div class="modal-body">
-        <div class="empty-hint" style="padding:0;font-size:12px;">画像を長押しして「写真に保存」するか、下のボタンから共有・保存してください。</div>
+        <div id="imageSaveHint" class="empty-hint" style="padding:0;font-size:12px;">画像を長押しして「写真に保存」するか、下のボタンから共有・保存してください。</div>
         <div id="imageSavePreviewWrap">
           <img id="imageSaveImg" alt="回路画像プレビュー" />
         </div>
       </div>
       <div class="modal-footer">
-        <button id="imageSaveShareBtn" type="button">共有 / 保存</button>
-        <a id="imageSaveDirectLink" class="btn-link primary" download="logiclab-circuit.png">ダウンロード</a>
+        <button id="imageSaveShareBtn" type="button" class="primary">共有 / 写真に保存</button>
+        <a id="imageSaveDirectLink" class="btn-link" download="logiclab-circuit.png" type="image/png">ダウンロード</a>
       </div>
     </div>
   </div>
@@ -2694,6 +2694,7 @@ output SUM, CARRY
 
       const imageSaveModal = document.getElementById("imageSaveModal");
       const imageSaveTitle = document.getElementById("imageSaveTitle");
+      const imageSaveHint = document.getElementById("imageSaveHint");
       const closeImageSaveBtn = document.getElementById("closeImageSaveBtn");
       const imageSaveImg = document.getElementById("imageSaveImg");
       const imageSaveShareBtn = document.getElementById("imageSaveShareBtn");
@@ -3198,6 +3199,10 @@ output SUM, CARRY
       const isIOSDevice = () =>
         /iphone|ipad|ipod/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMobileDevice = () =>
+        isIOSDevice() ||
+        /android|webos|blackberry|iemobile|opera mini/i.test(navigator.userAgent) ||
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0);
 
       function updateInstallButtonVisibility() {
         if (isStandalone()) {
@@ -8340,22 +8345,72 @@ output SUM, CARRY
         }
       }
 
+      function dataUrlToPngBlob(dataUrl) {
+        try {
+          if (!dataUrl || typeof dataUrl !== "string") return null;
+          const commaIdx = dataUrl.indexOf(",");
+          if (commaIdx === -1) return null;
+          const bstr = atob(dataUrl.slice(commaIdx + 1));
+          const u8 = new Uint8Array(bstr.length);
+          for (let i = 0; i < bstr.length; i++) {
+            u8[i] = bstr.charCodeAt(i);
+          }
+          return new Blob([u8], { type: "image/png" });
+        } catch (_) {
+          return null;
+        }
+      }
+
       function triggerBlobDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = filename;
+        a.type = blob.type || "image/png";
         a.style.display = "none";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       }
 
       let currentImageSaveBlob = null;
       let currentImageSaveFilename = "logiclab-circuit.png";
       let currentImageSaveUrl = null;
       let currentJsonIoText = "";
+
+      function canSharePngFiles(blob, filename) {
+        if (!blob || typeof File === "undefined" || typeof navigator.share !== "function") {
+          return false;
+        }
+        try {
+          const file = new File([blob], filename, { type: "image/png" });
+          if (typeof navigator.canShare === "function") {
+            return navigator.canShare({ files: [file] });
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function sharePngFile(blob, filename) {
+        if (!blob || typeof File === "undefined" || typeof navigator.share !== "function") {
+          return "unsupported";
+        }
+        try {
+          const file = new File([blob], filename, { type: "image/png" });
+          if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
+            return "unsupported";
+          }
+          // Share strictly { files: [file] } without title/url so mobile Share Sheet treats it as a pure PNG (never .png.txt)
+          await navigator.share({ files: [file] });
+          return "shared";
+        } catch (err) {
+          if (err && err.name === "AbortError") return "aborted";
+          return "failed";
+        }
+      }
 
       function openImageSaveModal(blob, dataUrl, filename, title) {
         if (currentImageSaveUrl) {
@@ -8366,74 +8421,75 @@ output SUM, CARRY
         currentImageSaveFilename = filename;
         imageSaveTitle.textContent = title || "画像を保存";
         imageSaveImg.src = dataUrl;
-        if (blob) {
+
+        const supportsFileShare = canSharePngFiles(blob, filename);
+        const blockDirectBlobLink = isIOSDevice() || isStandalone();
+
+        if (imageSaveShareBtn) {
+          imageSaveShareBtn.style.display = supportsFileShare ? "inline-flex" : "none";
+          imageSaveShareBtn.classList.toggle("primary", supportsFileShare);
+        }
+
+        if (blockDirectBlobLink || !blob) {
+          imageSaveDirectLink.style.display = "none";
+          imageSaveDirectLink.removeAttribute("href");
+        } else {
           currentImageSaveUrl = URL.createObjectURL(blob);
           imageSaveDirectLink.href = currentImageSaveUrl;
-        } else {
-          imageSaveDirectLink.href = dataUrl;
+          imageSaveDirectLink.type = "image/png";
+          imageSaveDirectLink.download = filename;
+          imageSaveDirectLink.style.display = "inline-flex";
+          imageSaveDirectLink.classList.toggle("primary", !supportsFileShare);
         }
-        imageSaveDirectLink.download = filename;
+
+        if (imageSaveHint) {
+          if (supportsFileShare) {
+            imageSaveHint.textContent = "プレビュー画像を長押しして「写真に保存」するか、「共有 / 写真に保存」から保存してください。";
+          } else if (blockDirectBlobLink) {
+            imageSaveHint.textContent = "上のプレビュー画像を長押しして「写真に保存」（または「画像を保存」）してください。";
+          } else {
+            imageSaveHint.textContent = "上の画像を長押しして保存するか、「ダウンロード」を押してください。";
+          }
+        }
+
         imageSaveModal.classList.add("visible");
       }
 
       async function saveCanvasPng(canvas, filename, shareTitle) {
         const dataUrl = canvas.toDataURL("image/png");
-        const blob = await new Promise(resolve => {
-          if (canvas.toBlob) {
-            canvas.toBlob(b => resolve(b), "image/png");
-          } else {
-            resolve(null);
-          }
-        });
+        const blob = dataUrlToPngBlob(dataUrl);
+        if (!blob || !dataUrl.startsWith("data:image/png")) {
+          showToast("PNG画像の生成に失敗しました");
+          return;
+        }
 
-        if (isStandalone() || isIOSDevice()) {
-          if (blob && typeof File !== "undefined" && navigator.share && navigator.canShare) {
-            try {
-              const file = new File([blob], filename, { type: "image/png" });
-              if (navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: shareTitle });
-                showToast("画像を保存・共有しました");
-                return;
-              }
-            } catch (err) {
-              if (err && err.name === "AbortError") return;
-            }
+        if (isStandalone() || isMobileDevice()) {
+          const shareStatus = await sharePngFile(blob, filename);
+          if (shareStatus === "shared") {
+            showToast("画像を保存・共有しました");
+            return;
+          }
+          if (shareStatus === "aborted") {
+            return;
           }
           openImageSaveModal(blob, dataUrl, filename, shareTitle);
           return;
         }
 
-        if (blob) {
-          triggerBlobDownload(blob, filename);
-        } else {
-          const a = document.createElement("a");
-          a.href = dataUrl;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }
+        triggerBlobDownload(blob, filename);
         showToast("PNG画像を保存しました");
       }
 
       closeImageSaveBtn.addEventListener("click", () => imageSaveModal.classList.remove("visible"));
       imageSaveShareBtn.addEventListener("click", async () => {
-        if (!currentImageSaveBlob || typeof File === "undefined" || !navigator.share) {
-          showToast("画像を長押しして「写真に保存」してください");
+        const shareStatus = await sharePngFile(currentImageSaveBlob, currentImageSaveFilename);
+        if (shareStatus === "shared") {
+          showToast("画像を保存・共有しました");
+          imageSaveModal.classList.remove("visible");
           return;
         }
-        try {
-          const file = new File([currentImageSaveBlob], currentImageSaveFilename, { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: currentImageSaveFilename });
-            return;
-          }
-          await navigator.share({ title: currentImageSaveFilename, url: imageSaveImg.src });
-        } catch (err) {
-          if (!err || err.name !== "AbortError") {
-            showToast("画像を長押しして「写真に保存」してください");
-          }
-        }
+        if (shareStatus === "aborted") return;
+        showToast("上の画像を長押しして「写真に保存」してください");
       });
 
       function openJsonIoModal(mode, jsonText = "") {
@@ -9036,13 +9092,22 @@ output SUM, CARRY
           maxY = Math.max(maxY, n.y + height);
         }
 
-        const w = Math.ceil(maxX - minX + pad * 2);
-        const h = Math.ceil(maxY - minY + pad * 2);
-        const scale = 2;
+        const w = Math.max(1, Math.ceil(maxX - minX + pad * 2));
+        const h = Math.max(1, Math.ceil(maxY - minY + pad * 2));
+        const maxDim = 4096;
+        const maxPixels = 12000000;
+        let scale = 2;
+        if (w * scale > maxDim || h * scale > maxDim) {
+          scale = Math.min(scale, maxDim / Math.max(w, h));
+        }
+        if (w * h * scale * scale > maxPixels) {
+          scale = Math.min(scale, Math.sqrt(maxPixels / (w * h)));
+        }
+        scale = Math.max(0.5, scale);
 
         const canvas = document.createElement("canvas");
-        canvas.width = w * scale;
-        canvas.height = h * scale;
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
         const ctx = canvas.getContext("2d");
         ctx.scale(scale, scale);
 
