@@ -1371,91 +1371,6 @@
       flex-shrink: 0;
     }
 
-    .settings-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 12px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-    }
-
-    .settings-row-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .settings-row-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .settings-row-desc {
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    .settings-switch-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .settings-switch-state {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      min-width: 24px;
-      text-align: right;
-    }
-
-    .settings-switch-state.on {
-      color: var(--accent);
-    }
-
-    .switch-pill {
-      position: relative;
-      width: 46px;
-      height: 26px;
-      padding: 0;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #D1D1D6;
-      cursor: pointer;
-      transition: background 0.16s ease, border-color 0.16s ease;
-      flex-shrink: 0;
-    }
-
-    .switch-pill::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-      transition: transform 0.16s ease;
-    }
-
-    .switch-pill.on {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .switch-pill.on::after {
-      transform: translateX(20px);
-    }
-
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -2062,7 +1977,6 @@
       <button id="exportPngBtn" type="button">画像保存</button>
       <button id="installAppBtn" type="button" style="display:none">アプリ追加</button>
       <div class="menu-sep"></div>
-      <button id="settingsBtn" type="button">設定</button>
       <button id="clearBtn" type="button" class="danger">クリア</button>
     </div>
 
@@ -2535,28 +2449,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop">
-    <div class="modal" style="max-width:420px;">
-      <div class="modal-header">
-        <h2 class="modal-title">設定</h2>
-        <button id="closeSettingsModalBtn" type="button">閉じる</button>
-      </div>
-      <div class="modal-body">
-        <div class="settings-row">
-          <div class="settings-row-info">
-            <div class="settings-row-title">直角配線（角のある線）</div>
-            <div class="settings-row-desc">ONにすると配線を曲線ではなく直角に折れ曲がる線で描画します。</div>
-          </div>
-          <div class="settings-switch-wrap">
-            <span id="orthogonalWireStateText" class="settings-switch-state">OFF</span>
-            <button id="orthogonalWireToggle" type="button" class="switch-pill" role="switch" aria-checked="false" aria-label="直角配線のオンオフ"></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="toastNotice" role="status" aria-live="polite"></div>
 
   <script>
@@ -2565,7 +2457,6 @@
 
       const STORAGE_KEY = "logiclab_autosave_v1";
       const CUSTOM_PRESETS_KEY = "logiclab_custom_presets_v1";
-      const SETTINGS_KEY = "logiclab_settings_v1";
       const HDL_MANUAL_MD = `# LogicLab 独自HDL 仕様マニュアル
 
 ## 1. 基本構文
@@ -2685,8 +2576,7 @@ output SUM, CARRY
         editingModuleId: null,
         modalInputs: [],
         modalOutputs: [],
-        pendingWirePin: null,
-        orthogonalWires: false
+        pendingWirePin: null
       };
 
       // DOM Refs
@@ -2828,12 +2718,6 @@ output SUM, CARRY
       const customPresetNameInput = document.getElementById("customPresetNameInput");
       const saveCustomPresetBtn = document.getElementById("saveCustomPresetBtn");
       const customPresetListEl = document.getElementById("customPresetList");
-
-      const settingsBtn = document.getElementById("settingsBtn");
-      const settingsModal = document.getElementById("settingsModal");
-      const closeSettingsModalBtn = document.getElementById("closeSettingsModalBtn");
-      const orthogonalWireToggle = document.getElementById("orthogonalWireToggle");
-      const orthogonalWireStateText = document.getElementById("orthogonalWireStateText");
 
       const renamePopover = document.getElementById("renamePopover");
       const renameInput = document.getElementById("renameInput");
@@ -4091,6 +3975,30 @@ output SUM, CARRY
         }
       }
 
+      function collapseOrthogonalPoints(rawPts) {
+        const cleaned = [];
+        for (const pt of rawPts) {
+          const prev = cleaned[cleaned.length - 1];
+          if (prev && Math.abs(prev[0] - pt[0]) < 0.01 && Math.abs(prev[1] - pt[1]) < 0.01) {
+            continue;
+          }
+          cleaned.push(pt);
+          while (cleaned.length >= 3) {
+            const a = cleaned[cleaned.length - 3];
+            const b = cleaned[cleaned.length - 2];
+            const c = cleaned[cleaned.length - 1];
+            const sameX = Math.abs(a[0] - b[0]) < 0.01 && Math.abs(b[0] - c[0]) < 0.01;
+            const sameY = Math.abs(a[1] - b[1]) < 0.01 && Math.abs(b[1] - c[1]) < 0.01;
+            if (sameX || sameY) {
+              cleaned.splice(cleaned.length - 2, 1);
+            } else {
+              break;
+            }
+          }
+        }
+        return cleaned;
+      }
+
       function computeOrthogonalPoints(x1, y1, x2, y2, side1 = "right", side2 = "left") {
         const stub = 22;
         const n1 = sideNormal(side1);
@@ -4157,44 +4065,395 @@ output SUM, CARRY
           }
         }
 
-        const cleaned = [];
-        for (const pt of rawPts) {
-          const prev = cleaned[cleaned.length - 1];
-          if (prev && Math.abs(prev[0] - pt[0]) < 0.01 && Math.abs(prev[1] - pt[1]) < 0.01) {
-            continue;
-          }
-          cleaned.push(pt);
-          while (cleaned.length >= 3) {
-            const a = cleaned[cleaned.length - 3];
-            const b = cleaned[cleaned.length - 2];
-            const c = cleaned[cleaned.length - 1];
-            const sameX = Math.abs(a[0] - b[0]) < 0.01 && Math.abs(b[0] - c[0]) < 0.01;
-            const sameY = Math.abs(a[1] - b[1]) < 0.01 && Math.abs(b[1] - c[1]) < 0.01;
-            if (sameX || sameY) {
-              cleaned.splice(cleaned.length - 2, 1);
+        return collapseOrthogonalPoints(rawPts);
+      }
+
+      function routeAllOrthogonalWires(wires, nodeMap, offsetX = 0, offsetY = 0) {
+        const MIN_CLEARANCE = 7;
+        const LANE_STEP = 9;
+        const STUB = 22;
+        const MIN_STUB = 11;
+
+        const items = [];
+        for (const w of wires) {
+          const fromNode = nodeMap.get(w.fromNodeId);
+          const toNode = nodeMap.get(w.toNodeId);
+          if (!fromNode || !toNode) continue;
+          const p1 = getPinPosition(fromNode, "out", w.fromPin);
+          const p2 = getPinPosition(toNode, "in", w.toPin);
+          const x1 = p1.x + offsetX;
+          const y1 = p1.y + offsetY;
+          const x2 = p2.x + offsetX;
+          const y2 = p2.y + offsetY;
+          const manhattan = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+          items.push({
+            wire: w,
+            fromNode,
+            fromKey: `${w.fromNodeId}:${w.fromPin}`,
+            x1, y1, x2, y2,
+            side1: p1.side,
+            side2: p2.side,
+            manhattan
+          });
+        }
+
+        // Route shorter connections first so local direct wires stay clean and longer wires route around them
+        items.sort((a, b) =>
+          (a.manhattan - b.manhattan) ||
+          (a.y1 - b.y1) ||
+          (a.x1 - b.x1) ||
+          (a.y2 - b.y2) ||
+          (a.x2 - b.x2) ||
+          String(a.wire.id).localeCompare(String(b.wire.id))
+        );
+
+        const hSegs = [];
+        const vSegs = [];
+
+        function extractSegments(pts, wireId, fromKey) {
+          const outH = [];
+          const outV = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const ax = pts[i][0], ay = pts[i][1];
+            const bx = pts[i + 1][0], by = pts[i + 1][1];
+            const dx = Math.abs(bx - ax);
+            const dy = Math.abs(by - ay);
+            if (dx < 0.4 && dy < 0.4) continue;
+            const isExitStub = i === 0;
+            if (dx >= dy) {
+              outH.push({
+                coord: (ay + by) / 2,
+                min: Math.min(ax, bx),
+                max: Math.max(ax, bx),
+                wireId,
+                fromKey,
+                isExitStub
+              });
             } else {
-              break;
+              outV.push({
+                coord: (ax + bx) / 2,
+                min: Math.min(ay, by),
+                max: Math.max(ay, by),
+                wireId,
+                fromKey,
+                isExitStub
+              });
             }
           }
+          return { outH, outV };
         }
-        return cleaned;
+
+        function countOverlapPenalty(segList, existingList, wireId, fromKey) {
+          let conflicts = 0;
+          let penalty = 0;
+          for (const s of segList) {
+            for (const e of existingList) {
+              if (e.wireId === wireId) continue;
+              if (s.isExitStub && e.isExitStub && fromKey && fromKey === e.fromKey) continue;
+              const perpDist = Math.abs(s.coord - e.coord);
+              if (perpDist >= MIN_CLEARANCE) continue;
+              const overlap = Math.min(s.max, e.max) - Math.max(s.min, e.min);
+              if (overlap > 0.5) {
+                conflicts++;
+                penalty += 10000 + overlap + (MIN_CLEARANCE - perpDist) * 25;
+              }
+            }
+          }
+          return { conflicts, penalty };
+        }
+
+        function evaluateCandidate(rawPts, wireId, fromKey) {
+          const pts = collapseOrthogonalPoints(rawPts);
+          const { outH, outV } = extractSegments(pts, wireId, fromKey);
+          const rH = countOverlapPenalty(outH, hSegs, wireId, fromKey);
+          const rV = countOverlapPenalty(outV, vSegs, wireId, fromKey);
+          let len = 0;
+          for (let i = 0; i < pts.length - 1; i++) {
+            len += Math.abs(pts[i + 1][0] - pts[i][0]) + Math.abs(pts[i + 1][1] - pts[i][1]);
+          }
+          const bendPenalty = Math.max(0, pts.length - 2) * 2;
+          return {
+            pts,
+            outH,
+            outV,
+            conflicts: rH.conflicts + rV.conflicts,
+            score: rH.penalty + rV.penalty + bendPenalty + len * 0.002
+          };
+        }
+
+        // Pre-reserve short pin exit/entry tips so other wires won't run straight over another node's pin
+        for (const it of items) {
+          const n1 = sideNormal(it.side1);
+          const n2 = sideNormal(it.side2);
+          const tipLen = 10;
+          const exitTip = extractSegments([[it.x1, it.y1], [it.x1 + n1[0] * tipLen, it.y1 + n1[1] * tipLen]], it.wire.id, it.fromKey);
+          const entryTip = extractSegments([[it.x2 + n2[0] * tipLen, it.y2 + n2[1] * tipLen], [it.x2, it.y2]], it.wire.id, null);
+          hSegs.push(...exitTip.outH, ...entryTip.outH);
+          vSegs.push(...exitTip.outV, ...entryTip.outV);
+        }
+
+        function alternatingOffsets(count, step) {
+          const arr = [0];
+          for (let k = 1; k <= count; k++) {
+            arr.push(-k * step, k * step);
+          }
+          return arr;
+        }
+
+        const routedMap = new Map();
+
+        for (const it of items) {
+          const { wire, fromKey, x1, y1, x2, y2, side1, side2 } = it;
+          const n1 = sideNormal(side1);
+          const n2 = sideNormal(side2);
+          const isH1 = side1 === "left" || side1 === "right";
+          const isH2 = side2 === "left" || side2 === "right";
+          const candidates = [];
+
+          const pushCand = (rawPts) => {
+            const ev = evaluateCandidate(rawPts, wire.id, fromKey);
+            candidates.push(ev);
+            return ev.conflicts === 0;
+          };
+
+          function tryHorizontalSRoute() {
+            const dy = Math.abs(y2 - y1);
+            const baseMidY = dy >= 48 ? (y1 + y2) / 2 : (y1 <= y2 ? y1 - 36 : y1 + 36);
+            for (let kx = 0; kx < 10; kx++) {
+              const sx = x1 + n1[0] * (STUB + kx * LANE_STEP);
+              const ex = x2 + n2[0] * (STUB + kx * LANE_STEP);
+              for (const offY of alternatingOffsets(20, LANE_STEP)) {
+                const midY = baseMidY + offY;
+                if (pushCand([[x1, y1], [sx, y1], [sx, midY], [ex, midY], [ex, y2], [x2, y2]])) {
+                  return true;
+                }
+              }
+            }
+            for (let ksx = 0; ksx < 12; ksx++) {
+              const sx = x1 + n1[0] * (STUB + ksx * LANE_STEP);
+              for (let kex = 0; kex < 12; kex++) {
+                const ex = x2 + n2[0] * (STUB + kex * LANE_STEP);
+                for (const offY of alternatingOffsets(14, LANE_STEP)) {
+                  const midY = baseMidY + offY;
+                  if (pushCand([[x1, y1], [sx, y1], [sx, midY], [ex, midY], [ex, y2], [x2, y2]])) {
+                    return true;
+                  }
+                }
+              }
+            }
+            return false;
+          }
+
+          if (isH1 && isH2) {
+            const forwardAligned =
+              ((side1 === "right" && side2 === "left" && x2 >= x1) ||
+                (side1 === "left" && side2 === "right" && x1 >= x2)) &&
+              Math.abs(y2 - y1) < 0.5;
+            const forwardZ =
+              (side1 === "right" && side2 === "left" && x2 - x1 >= MIN_STUB * 2) ||
+              (side1 === "left" && side2 === "right" && x1 - x2 >= MIN_STUB * 2);
+
+            if (forwardAligned) {
+              if (!pushCand([[x1, y1], [x2, y1]])) {
+                const bx1 = x1 + n1[0] * 14;
+                const bx2 = x2 + n2[0] * 14;
+                const validSpan = side1 === "right" ? bx1 <= bx2 : bx1 >= bx2;
+                if (validSpan) {
+                  let done = false;
+                  for (let kx = 0; kx < 6 && !done; kx++) {
+                    const ux1 = bx1 + n1[0] * (kx * LANE_STEP);
+                    const ux2 = bx2 + n2[0] * (kx * LANE_STEP);
+                    if (side1 === "right" ? ux1 > ux2 : ux1 < ux2) break;
+                    for (const off of alternatingOffsets(18, LANE_STEP)) {
+                      if (off === 0) continue;
+                      const by = y1 + (off < 0 ? off - 5 : off + 5);
+                      if (pushCand([[x1, y1], [ux1, y1], [ux1, by], [ux2, by], [ux2, y2], [x2, y2]])) {
+                        done = true;
+                        break;
+                      }
+                    }
+                  }
+                }
+              }
+            } else if (forwardZ) {
+              const boundA = x1 + n1[0] * MIN_STUB;
+              const boundB = x2 + n2[0] * MIN_STUB;
+              const loX = Math.min(boundA, boundB);
+              const hiX = Math.max(boundA, boundB);
+              const span = hiX - loX;
+              const step = span < LANE_STEP * 4 ? Math.max(4, span / 8) : LANE_STEP;
+              const midX = (x1 + x2) / 2;
+              const maxK = Math.min(30, Math.ceil(span / step) + 2);
+              let foundClean = false;
+              for (const off of alternatingOffsets(maxK, step)) {
+                const tx = midX + off;
+                if (tx < loX - 0.5 || tx > hiX + 0.5) continue;
+                if (pushCand([[x1, y1], [tx, y1], [tx, y2], [x2, y2]])) {
+                  foundClean = true;
+                  break;
+                }
+              }
+              if (!foundClean) {
+                tryHorizontalSRoute();
+              }
+            } else if (side1 === side2) {
+              const baseOuterX = side1 === "right" ? Math.max(x1, x2) + STUB : Math.min(x1, x2) - STUB;
+              for (let k = 0; k < 28; k++) {
+                const ox = baseOuterX + n1[0] * (k * LANE_STEP);
+                if (pushCand([[x1, y1], [ox, y1], [ox, y2], [x2, y2]])) break;
+              }
+            } else {
+              tryHorizontalSRoute();
+            }
+          } else if (!isH1 && !isH2) {
+            function tryVerticalSRoute() {
+              const dx = Math.abs(x2 - x1);
+              const baseMidX = dx >= 48 ? (x1 + x2) / 2 : (x1 <= x2 ? x1 - 36 : x1 + 36);
+              for (let ky = 0; ky < 10; ky++) {
+                const sy = y1 + n1[1] * (STUB + ky * LANE_STEP);
+                const ey = y2 + n2[1] * (STUB + ky * LANE_STEP);
+                for (const offX of alternatingOffsets(20, LANE_STEP)) {
+                  const midX = baseMidX + offX;
+                  if (pushCand([[x1, y1], [x1, sy], [midX, sy], [midX, ey], [x2, ey], [x2, y2]])) {
+                    return true;
+                  }
+                }
+              }
+              for (let ksy = 0; ksy < 12; ksy++) {
+                const sy = y1 + n1[1] * (STUB + ksy * LANE_STEP);
+                for (let key = 0; key < 12; key++) {
+                  const ey = y2 + n2[1] * (STUB + key * LANE_STEP);
+                  for (const offX of alternatingOffsets(14, LANE_STEP)) {
+                    const midX = baseMidX + offX;
+                    if (pushCand([[x1, y1], [x1, sy], [midX, sy], [midX, ey], [x2, ey], [x2, y2]])) {
+                      return true;
+                    }
+                  }
+                }
+              }
+              return false;
+            }
+
+            const forwardAligned =
+              ((side1 === "bottom" && side2 === "top" && y2 >= y1) ||
+                (side1 === "top" && side2 === "bottom" && y1 >= y2)) &&
+              Math.abs(x2 - x1) < 0.5;
+            const forwardZ =
+              (side1 === "bottom" && side2 === "top" && y2 - y1 >= MIN_STUB * 2) ||
+              (side1 === "top" && side2 === "bottom" && y1 - y2 >= MIN_STUB * 2);
+
+            if (forwardAligned) {
+              if (!pushCand([[x1, y1], [x1, y2]])) {
+                const by1 = y1 + n1[1] * 14;
+                const by2 = y2 + n2[1] * 14;
+                const validSpan = side1 === "bottom" ? by1 <= by2 : by1 >= by2;
+                if (validSpan) {
+                  let done = false;
+                  for (let ky = 0; ky < 6 && !done; ky++) {
+                    const uy1 = by1 + n1[1] * (ky * LANE_STEP);
+                    const uy2 = by2 + n2[1] * (ky * LANE_STEP);
+                    if (side1 === "bottom" ? uy1 > uy2 : uy1 < uy2) break;
+                    for (const off of alternatingOffsets(18, LANE_STEP)) {
+                      if (off === 0) continue;
+                      const bx = x1 + (off < 0 ? off - 5 : off + 5);
+                      if (pushCand([[x1, y1], [x1, uy1], [bx, uy1], [bx, uy2], [x2, uy2], [x2, y2]])) {
+                        done = true;
+                        break;
+                      }
+                    }
+                  }
+                }
+              }
+            } else if (forwardZ) {
+              const boundA = y1 + n1[1] * MIN_STUB;
+              const boundB = y2 + n2[1] * MIN_STUB;
+              const loY = Math.min(boundA, boundB);
+              const hiY = Math.max(boundA, boundB);
+              const span = hiY - loY;
+              const step = span < LANE_STEP * 4 ? Math.max(4, span / 8) : LANE_STEP;
+              const midY = (y1 + y2) / 2;
+              const maxK = Math.min(30, Math.ceil(span / step) + 2);
+              let foundClean = false;
+              for (const off of alternatingOffsets(maxK, step)) {
+                const ty = midY + off;
+                if (ty < loY - 0.5 || ty > hiY + 0.5) continue;
+                if (pushCand([[x1, y1], [x1, ty], [x2, ty], [x2, y2]])) {
+                  foundClean = true;
+                  break;
+                }
+              }
+              if (!foundClean) {
+                tryVerticalSRoute();
+              }
+            } else if (side1 === side2) {
+              const baseOuterY = side1 === "bottom" ? Math.max(y1, y2) + STUB : Math.min(y1, y2) - STUB;
+              for (let k = 0; k < 28; k++) {
+                const oy = baseOuterY + n1[1] * (k * LANE_STEP);
+                if (pushCand([[x1, y1], [x1, oy], [x2, oy], [x2, y2]])) break;
+              }
+            } else {
+              tryVerticalSRoute();
+            }
+          } else if (isH1 && !isH2) {
+            let foundClean = false;
+            if ((x2 - x1) * n1[0] >= MIN_STUB && (y1 - y2) * n2[1] >= MIN_STUB) {
+              foundClean = pushCand([[x1, y1], [x2, y1], [x2, y2]]);
+            }
+            if (!foundClean) {
+              for (let kx = 0; kx < 14 && !foundClean; kx++) {
+                const sx = x1 + n1[0] * (STUB + kx * LANE_STEP);
+                for (let ky = 0; ky < 14 && !foundClean; ky++) {
+                  const ey = y2 + n2[1] * (STUB + ky * LANE_STEP);
+                  if (pushCand([[x1, y1], [sx, y1], [sx, ey], [x2, ey], [x2, y2]])) {
+                    foundClean = true;
+                  }
+                }
+              }
+            }
+          } else {
+            let foundClean = false;
+            if ((y2 - y1) * n1[1] >= MIN_STUB && (x1 - x2) * n2[0] >= MIN_STUB) {
+              foundClean = pushCand([[x1, y1], [x1, y2], [x2, y2]]);
+            }
+            if (!foundClean) {
+              for (let ky = 0; ky < 14 && !foundClean; ky++) {
+                const sy = y1 + n1[1] * (STUB + ky * LANE_STEP);
+                for (let kx = 0; kx < 14 && !foundClean; kx++) {
+                  const ex = x2 + n2[0] * (STUB + kx * LANE_STEP);
+                  if (pushCand([[x1, y1], [x1, sy], [ex, sy], [ex, y2], [x2, y2]])) {
+                    foundClean = true;
+                  }
+                }
+              }
+            }
+          }
+
+          if (candidates.length === 0) {
+            pushCand(computeOrthogonalPoints(x1, y1, x2, y2, side1, side2));
+          }
+
+          let best = candidates[0];
+          for (let i = 1; i < candidates.length; i++) {
+            if (candidates[i].score < best.score) {
+              best = candidates[i];
+            }
+          }
+
+          hSegs.push(...best.outH);
+          vSegs.push(...best.outV);
+          routedMap.set(wire.id, best.pts);
+        }
+
+        return routedMap;
+      }
+
+      function pointsToSvgPath(pts) {
+        return pts.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt[0]} ${pt[1]}`).join(" ");
       }
 
       function makeWirePath(x1, y1, x2, y2, side1 = "right", side2 = "left") {
-        if (state.orthogonalWires) {
-          const pts = computeOrthogonalPoints(x1, y1, x2, y2, side1, side2);
-          return pts.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt[0]} ${pt[1]}`).join(" ");
-        }
-        if (((side1 === "right" && side2 === "left" && x2 > x1) || (side1 === "left" && side2 === "right" && x1 > x2)) && Math.abs(y2 - y1) < 0.5) {
-          return `M ${x1} ${y1} L ${x2} ${y1}`;
-        }
-        if (((side1 === "bottom" && side2 === "top" && y2 > y1) || (side1 === "top" && side2 === "bottom" && y1 > y2)) && Math.abs(x2 - x1) < 0.5) {
-          return `M ${x1} ${y1} L ${x1} ${y2}`;
-        }
-        const d = Math.max(40, Math.hypot(x2 - x1, y2 - y1) * 0.38);
-        const n1 = sideNormal(side1);
-        const n2 = sideNormal(side2);
-        return `M ${x1} ${y1} C ${x1 + n1[0] * d} ${y1 + n1[1] * d}, ${x2 + n2[0] * d} ${y2 + n2[1] * d}, ${x2} ${y2}`;
+        const pts = computeOrthogonalPoints(x1, y1, x2, y2, side1, side2);
+        return pointsToSvgPath(pts);
       }
 
       function renderViewportTransform() {
@@ -4526,15 +4785,22 @@ output SUM, CARRY
       function renderWiresOnly() {
         const detail = computeDetailHighlight();
         const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+        const routedWires = routeAllOrthogonalWires(state.wires, nodeMap, 0, 0);
 
         wiresGroup.innerHTML = "";
         for (const w of state.wires) {
           const fromNode = nodeMap.get(w.fromNodeId);
           const toNode = nodeMap.get(w.toNodeId);
           if (!fromNode || !toNode) continue;
-          const p1 = getPinPosition(fromNode, "out", w.fromPin);
-          const p2 = getPinPosition(toNode, "in", w.toPin);
-          const d = makeWirePath(p1.x, p1.y, p2.x, p2.y, p1.side, p2.side);
+          const pts = routedWires.get(w.id);
+          let d;
+          if (pts && pts.length >= 2) {
+            d = pointsToSvgPath(pts);
+          } else {
+            const p1 = getPinPosition(fromNode, "out", w.fromPin);
+            const p2 = getPinPosition(toNode, "in", w.toPin);
+            d = makeWirePath(p1.x, p1.y, p2.x, p2.y, p1.side, p2.side);
+          }
           const isOn = !!(fromNode.outputs && fromNode.outputs[w.fromPin]);
 
           const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -9328,32 +9594,26 @@ output SUM, CARRY
         const ox = -minX + pad;
         const oy = -minY + pad;
         const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+        const routedWires = routeAllOrthogonalWires(state.wires, nodeMap, ox, oy);
 
         for (const wire of state.wires) {
           const fromNode = nodeMap.get(wire.fromNodeId);
           const toNode = nodeMap.get(wire.toNodeId);
           if (!fromNode || !toNode) continue;
-          const p1 = getPinPosition(fromNode, "out", wire.fromPin);
-          const p2 = getPinPosition(toNode, "in", wire.toPin);
-          const x1 = p1.x + ox, y1 = p1.y + oy;
-          const x2 = p2.x + ox, y2 = p2.y + oy;
+          let pts = routedWires.get(wire.id);
+          if (!pts || pts.length < 2) {
+            const p1 = getPinPosition(fromNode, "out", wire.fromPin);
+            const p2 = getPinPosition(toNode, "in", wire.toPin);
+            pts = computeOrthogonalPoints(p1.x + ox, p1.y + oy, p2.x + ox, p2.y + oy, p1.side, p2.side);
+          }
           const isOn = !!(fromNode.outputs && fromNode.outputs[wire.fromPin]);
 
           ctx.beginPath();
-          if (state.orthogonalWires) {
-            const pts = computeOrthogonalPoints(x1, y1, x2, y2, p1.side, p2.side);
-            pts.forEach((pt, idx) => {
-              if (idx === 0) ctx.moveTo(pt[0], pt[1]);
-              else ctx.lineTo(pt[0], pt[1]);
-            });
-            ctx.lineJoin = "miter";
-          } else {
-            const d = Math.max(40, Math.hypot(x2 - x1, y2 - y1) * 0.38);
-            const n1 = sideNormal(p1.side);
-            const n2 = sideNormal(p2.side);
-            ctx.moveTo(x1, y1);
-            ctx.bezierCurveTo(x1 + n1[0] * d, y1 + n1[1] * d, x2 + n2[0] * d, y2 + n2[1] * d, x2, y2);
-          }
+          pts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+            else ctx.lineTo(pt[0], pt[1]);
+          });
+          ctx.lineJoin = "miter";
           ctx.strokeStyle = isOn ? "#0066CC" : "#AEAEB2";
           ctx.lineWidth = isOn ? 2.8 : 2.2;
           ctx.stroke();
@@ -10758,7 +11018,7 @@ output SUM, CARRY
         copyToClipboard(HDL_MANUAL_MD, hdlManualCopyStatus, "マニュアル（Markdown）をコピーしました。");
       });
 
-      [truthTableModal, moduleModal, hdlModal, iosInstallModal, helpModal, confirmModal, qrModal, imageSaveModal, jsonIoModal, customPresetModal, settingsModal].forEach(backdrop => {
+      [truthTableModal, moduleModal, hdlModal, iosInstallModal, helpModal, confirmModal, qrModal, imageSaveModal, jsonIoModal, customPresetModal].forEach(backdrop => {
         backdrop.addEventListener("click", e => {
           if (e.target === backdrop) {
             if (backdrop === moduleModal) {
@@ -10781,59 +11041,9 @@ output SUM, CARRY
         imageSaveModal.classList.remove("visible");
         jsonIoModal.classList.remove("visible");
         customPresetModal.classList.remove("visible");
-        settingsModal.classList.remove("visible");
         hideRenamePopover();
         hideClockConfigPopover();
       }
-
-      function loadAppSettings() {
-        try {
-          const raw = localStorage.getItem(SETTINGS_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.orthogonalWires === "boolean") {
-            state.orthogonalWires = parsed.orthogonalWires;
-          }
-        } catch (_) {}
-      }
-
-      function saveAppSettings() {
-        try {
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-            orthogonalWires: !!state.orthogonalWires
-          }));
-        } catch (_) {}
-      }
-
-      function syncSettingsUI() {
-        const isOn = !!state.orthogonalWires;
-        if (orthogonalWireToggle) {
-          orthogonalWireToggle.classList.toggle("on", isOn);
-          orthogonalWireToggle.setAttribute("aria-checked", isOn ? "true" : "false");
-        }
-        if (orthogonalWireStateText) {
-          orthogonalWireStateText.textContent = isOn ? "ON" : "OFF";
-          orthogonalWireStateText.classList.toggle("on", isOn);
-        }
-      }
-
-      settingsBtn.addEventListener("click", () => {
-        topMenuPopover.classList.remove("visible");
-        syncSettingsUI();
-        settingsModal.classList.add("visible");
-      });
-
-      closeSettingsModalBtn.addEventListener("click", () => {
-        settingsModal.classList.remove("visible");
-      });
-
-      orthogonalWireToggle.addEventListener("click", () => {
-        state.orthogonalWires = !state.orthogonalWires;
-        saveAppSettings();
-        syncSettingsUI();
-        renderWiresOnly();
-        showToast(state.orthogonalWires ? "直角配線（角のある線）をONにしました" : "直角配線をOFF（曲線）にしました");
-      });
 
       // Clock Control Helpers & High-Frequency rAF Simulation Loop
       function clearClockPulseTimer(nodeId) {
@@ -11228,8 +11438,6 @@ output SUM, CARRY
       });
 
       function initApp() {
-        loadAppSettings();
-        syncSettingsUI();
         renderCustomPresetUI();
         const shared = parseCircuitFromUrlHash();
         if (shared) {
