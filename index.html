@@ -1473,6 +1473,62 @@
       border-radius: 6px;
     }
 
+    .settings-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .settings-toggle-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .settings-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: #D1D1D6;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .settings-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .settings-switch:checked {
+      background: var(--accent);
+    }
+
+    .settings-switch:checked::after {
+      transform: translateX(18px);
+    }
+
     .checkbox-row input[type="checkbox"] {
       width: 16px;
       height: 16px;
@@ -1976,6 +2032,7 @@
       <button id="shareQrBtn" type="button">共有URLのQRコード</button>
       <button id="exportPngBtn" type="button">画像保存</button>
       <button id="installAppBtn" type="button" style="display:none">アプリ追加</button>
+      <button id="settingsBtn" type="button">設定</button>
       <div class="menu-sep"></div>
       <button id="clearBtn" type="button" class="danger">クリア</button>
     </div>
@@ -2449,6 +2506,22 @@
     </div>
   </div>
 
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-header">
+        <h2 class="modal-title">設定</h2>
+        <button id="closeSettingsBtn" type="button">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <label class="settings-toggle-row" for="straightWireToggle">
+          <span class="settings-toggle-label">直線配列</span>
+          <input id="straightWireToggle" type="checkbox" class="settings-switch" />
+        </label>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotice" role="status" aria-live="polite"></div>
 
   <script>
@@ -2457,6 +2530,7 @@
 
       const STORAGE_KEY = "logiclab_autosave_v1";
       const CUSTOM_PRESETS_KEY = "logiclab_custom_presets_v1";
+      const SETTINGS_KEY = "logiclab_settings_v1";
       const HDL_MANUAL_MD = `# LogicLab 独自HDL 仕様マニュアル
 
 ## 1. 基本構文
@@ -2576,7 +2650,8 @@ output SUM, CARRY
         editingModuleId: null,
         modalInputs: [],
         modalOutputs: [],
-        pendingWirePin: null
+        pendingWirePin: null,
+        orthogonalWires: true
       };
 
       // DOM Refs
@@ -2718,6 +2793,11 @@ output SUM, CARRY
       const customPresetNameInput = document.getElementById("customPresetNameInput");
       const saveCustomPresetBtn = document.getElementById("saveCustomPresetBtn");
       const customPresetListEl = document.getElementById("customPresetList");
+
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+      const straightWireToggle = document.getElementById("straightWireToggle");
 
       const renamePopover = document.getElementById("renamePopover");
       const renameInput = document.getElementById("renameInput");
@@ -4069,9 +4149,8 @@ output SUM, CARRY
       }
 
       function routeAllOrthogonalWires(wires, nodeMap, offsetX = 0, offsetY = 0) {
-        const MIN_CLEARANCE = 7;
-        const LANE_STEP = 9;
-        const STUB = 22;
+        const HARD_CLEARANCE = 7;
+        const BASE_LANE_STEP = 12;
         const MIN_STUB = 11;
 
         const items = [];
@@ -4091,6 +4170,10 @@ output SUM, CARRY
             fromNode,
             fromKey: `${w.fromNodeId}:${w.fromPin}`,
             x1, y1, x2, y2,
+            minX: Math.min(x1, x2),
+            maxX: Math.max(x1, x2),
+            minY: Math.min(y1, y2),
+            maxY: Math.max(y1, y2),
             side1: p1.side,
             side2: p2.side,
             manhattan
@@ -4143,30 +4226,67 @@ output SUM, CARRY
           return { outH, outV };
         }
 
-        function countOverlapPenalty(segList, existingList, wireId, fromKey) {
-          let conflicts = 0;
+        function countOverlapPenalty(segList, existingList, wireId, fromKey, desiredClearance) {
+          let hardConflicts = 0;
+          let softConflicts = 0;
           let penalty = 0;
+          const targetGap = Math.max(HARD_CLEARANCE, desiredClearance || HARD_CLEARANCE);
           for (const s of segList) {
             for (const e of existingList) {
               if (e.wireId === wireId) continue;
               if (s.isExitStub && e.isExitStub && fromKey && fromKey === e.fromKey) continue;
               const perpDist = Math.abs(s.coord - e.coord);
-              if (perpDist >= MIN_CLEARANCE) continue;
+              if (perpDist >= targetGap) continue;
               const overlap = Math.min(s.max, e.max) - Math.max(s.min, e.min);
               if (overlap > 0.5) {
-                conflicts++;
-                penalty += 10000 + overlap + (MIN_CLEARANCE - perpDist) * 25;
+                if (perpDist < HARD_CLEARANCE) {
+                  hardConflicts++;
+                  penalty += 100000 + overlap + (HARD_CLEARANCE - perpDist) * 50;
+                } else {
+                  softConflicts++;
+                  const ratio = (targetGap - perpDist) / targetGap;
+                  penalty += 400 + overlap * 0.25 + (targetGap - perpDist) * 18 + ratio * ratio * 240;
+                }
               }
             }
           }
-          return { conflicts, penalty };
+          return { hardConflicts, softConflicts, penalty };
         }
 
-        function evaluateCandidate(rawPts, wireId, fromKey) {
+        function countSelfOverlap(segList, desiredClearance) {
+          let hardConflicts = 0;
+          let softConflicts = 0;
+          let penalty = 0;
+          const targetGap = Math.max(HARD_CLEARANCE, desiredClearance || HARD_CLEARANCE);
+          for (let i = 0; i < segList.length; i++) {
+            const a = segList[i];
+            for (let j = i + 1; j < segList.length; j++) {
+              const b = segList[j];
+              const perpDist = Math.abs(a.coord - b.coord);
+              if (perpDist >= targetGap) continue;
+              const overlap = Math.min(a.max, b.max) - Math.max(a.min, b.min);
+              if (overlap > 0.5) {
+                if (perpDist < HARD_CLEARANCE) {
+                  hardConflicts++;
+                  penalty += 100000 + overlap + (HARD_CLEARANCE - perpDist) * 50;
+                } else {
+                  softConflicts++;
+                  const ratio = (targetGap - perpDist) / targetGap;
+                  penalty += 400 + overlap * 0.25 + (targetGap - perpDist) * 18 + ratio * ratio * 240;
+                }
+              }
+            }
+          }
+          return { hardConflicts, softConflicts, penalty };
+        }
+
+        function evaluateCandidate(rawPts, wireId, fromKey, desiredClearanceH, desiredClearanceV = desiredClearanceH) {
           const pts = collapseOrthogonalPoints(rawPts);
           const { outH, outV } = extractSegments(pts, wireId, fromKey);
-          const rH = countOverlapPenalty(outH, hSegs, wireId, fromKey);
-          const rV = countOverlapPenalty(outV, vSegs, wireId, fromKey);
+          const rH = countOverlapPenalty(outH, hSegs, wireId, fromKey, desiredClearanceH);
+          const rV = countOverlapPenalty(outV, vSegs, wireId, fromKey, desiredClearanceV);
+          const sH = countSelfOverlap(outH, desiredClearanceH);
+          const sV = countSelfOverlap(outV, desiredClearanceV);
           let len = 0;
           for (let i = 0; i < pts.length - 1; i++) {
             len += Math.abs(pts[i + 1][0] - pts[i][0]) + Math.abs(pts[i + 1][1] - pts[i][1]);
@@ -4176,8 +4296,9 @@ output SUM, CARRY
             pts,
             outH,
             outV,
-            conflicts: rH.conflicts + rV.conflicts,
-            score: rH.penalty + rV.penalty + bendPenalty + len * 0.002
+            hardConflicts: rH.hardConflicts + rV.hardConflicts + sH.hardConflicts + sV.hardConflicts,
+            softConflicts: rH.softConflicts + rV.softConflicts + sH.softConflicts + sV.softConflicts,
+            score: rH.penalty + rV.penalty + sH.penalty + sV.penalty + bendPenalty + len * 0.002
           };
         }
 
@@ -4208,34 +4329,51 @@ output SUM, CARRY
           const n2 = sideNormal(side2);
           const isH1 = side1 === "left" || side1 === "right";
           const isH2 = side2 === "left" || side2 === "right";
+          const dx = Math.abs(x2 - x1);
+          const dy = Math.abs(y2 - y1);
+          const itemDist = Math.hypot(dx, dy);
+
+          // Scale base stub and lane spacing generously and proportionally to item distance
+          const propStep = Math.min(54, Math.max(14, itemDist * 0.14));
+          const propStub = Math.min(52, Math.max(22, itemDist * 0.11));
+          let desiredClearance = Math.min(44, Math.max(HARD_CLEARANCE, propStep * 0.82));
+
           const candidates = [];
 
-          const pushCand = (rawPts) => {
-            const ev = evaluateCandidate(rawPts, wire.id, fromKey);
+          const pushCand = (rawPts, clearanceH = desiredClearance, clearanceV = clearanceH) => {
+            const ev = evaluateCandidate(rawPts, wire.id, fromKey, clearanceH, clearanceV);
             candidates.push(ev);
-            return ev.conflicts === 0;
+            return ev.hardConflicts === 0 && ev.softConflicts === 0;
           };
 
           function tryHorizontalSRoute() {
-            const dy = Math.abs(y2 - y1);
-            const baseMidY = dy >= 48 ? (y1 + y2) / 2 : (y1 <= y2 ? y1 - 36 : y1 + 36);
-            for (let kx = 0; kx < 10; kx++) {
-              const sx = x1 + n1[0] * (STUB + kx * LANE_STEP);
-              const ex = x2 + n2[0] * (STUB + kx * LANE_STEP);
-              for (const offY of alternatingOffsets(20, LANE_STEP)) {
-                const midY = baseMidY + offY;
-                if (pushCand([[x1, y1], [sx, y1], [sx, midY], [ex, midY], [ex, y2], [x2, y2]])) {
-                  return true;
+            const sStep = Math.min(46, Math.max(14, Math.max(dy, itemDist * 0.5) * 0.15));
+            const sClear = Math.min(38, Math.max(HARD_CLEARANCE, sStep * 0.82));
+            const baseMidY = dy >= 48 ? (y1 + y2) / 2 : (y1 <= y2 ? y1 - Math.max(36, propStub * 1.45) : y1 + Math.max(36, propStub * 1.45));
+            const clearTiers = [
+              { step: sStep, stub: propStub, cH: sClear, cV: desiredClearance },
+              { step: Math.max(BASE_LANE_STEP, sStep * 0.58), stub: Math.max(20, propStub * 0.72), cH: Math.max(HARD_CLEARANCE, sClear * 0.55), cV: Math.max(HARD_CLEARANCE, desiredClearance * 0.55) }
+            ];
+            for (const tier of clearTiers) {
+              for (let kx = 0; kx < 10; kx++) {
+                const sx = x1 + n1[0] * (tier.stub + kx * tier.step);
+                const ex = x2 + n2[0] * (tier.stub + kx * tier.step);
+                for (const offY of alternatingOffsets(18, tier.step)) {
+                  const midY = baseMidY + offY;
+                  if (pushCand([[x1, y1], [sx, y1], [sx, midY], [ex, midY], [ex, y2], [x2, y2]], tier.cH, tier.cV)) {
+                    return true;
+                  }
                 }
               }
             }
-            for (let ksx = 0; ksx < 12; ksx++) {
-              const sx = x1 + n1[0] * (STUB + ksx * LANE_STEP);
-              for (let kex = 0; kex < 12; kex++) {
-                const ex = x2 + n2[0] * (STUB + kex * LANE_STEP);
-                for (const offY of alternatingOffsets(14, LANE_STEP)) {
+            const fallbackStubs = [11, 14, 17, 20, 26, 34, 42, 52, 64, 76, 88, 100, 112, 124];
+            for (const sOff of fallbackStubs) {
+              const sx = x1 + n1[0] * sOff;
+              for (const eOff of fallbackStubs) {
+                const ex = x2 + n2[0] * eOff;
+                for (const offY of alternatingOffsets(14, BASE_LANE_STEP)) {
                   const midY = baseMidY + offY;
-                  if (pushCand([[x1, y1], [sx, y1], [sx, midY], [ex, midY], [ex, y2], [x2, y2]])) {
+                  if (pushCand([[x1, y1], [sx, y1], [sx, midY], [ex, midY], [ex, y2], [x2, y2]], HARD_CLEARANCE, HARD_CLEARANCE)) {
                     return true;
                   }
                 }
@@ -4248,26 +4386,28 @@ output SUM, CARRY
             const forwardAligned =
               ((side1 === "right" && side2 === "left" && x2 >= x1) ||
                 (side1 === "left" && side2 === "right" && x1 >= x2)) &&
-              Math.abs(y2 - y1) < 0.5;
+              dy < 0.5;
             const forwardZ =
               (side1 === "right" && side2 === "left" && x2 - x1 >= MIN_STUB * 2) ||
               (side1 === "left" && side2 === "right" && x1 - x2 >= MIN_STUB * 2);
 
             if (forwardAligned) {
-              if (!pushCand([[x1, y1], [x2, y1]])) {
-                const bx1 = x1 + n1[0] * 14;
-                const bx2 = x2 + n2[0] * 14;
+              if (!pushCand([[x1, y1], [x2, y1]], HARD_CLEARANCE)) {
+                const bStep = Math.min(42, Math.max(14, dx * 0.14));
+                const bClear = Math.min(34, Math.max(HARD_CLEARANCE, bStep * 0.82));
+                const bx1 = x1 + n1[0] * Math.min(34, Math.max(16, dx * 0.1));
+                const bx2 = x2 + n2[0] * Math.min(34, Math.max(16, dx * 0.1));
                 const validSpan = side1 === "right" ? bx1 <= bx2 : bx1 >= bx2;
                 if (validSpan) {
                   let done = false;
                   for (let kx = 0; kx < 6 && !done; kx++) {
-                    const ux1 = bx1 + n1[0] * (kx * LANE_STEP);
-                    const ux2 = bx2 + n2[0] * (kx * LANE_STEP);
+                    const ux1 = bx1 + n1[0] * (kx * BASE_LANE_STEP);
+                    const ux2 = bx2 + n2[0] * (kx * BASE_LANE_STEP);
                     if (side1 === "right" ? ux1 > ux2 : ux1 < ux2) break;
-                    for (const off of alternatingOffsets(18, LANE_STEP)) {
+                    for (const off of alternatingOffsets(16, bStep)) {
                       if (off === 0) continue;
-                      const by = y1 + (off < 0 ? off - 5 : off + 5);
-                      if (pushCand([[x1, y1], [ux1, y1], [ux1, by], [ux2, by], [ux2, y2], [x2, y2]])) {
+                      const by = y1 + (off < 0 ? off - 4 : off + 4);
+                      if (pushCand([[x1, y1], [ux1, y1], [ux1, by], [ux2, by], [ux2, y2], [x2, y2]], bClear, desiredClearance)) {
                         done = true;
                         break;
                       }
@@ -4281,51 +4421,94 @@ output SUM, CARRY
               const loX = Math.min(boundA, boundB);
               const hiX = Math.max(boundA, boundB);
               const span = hiX - loX;
-              const step = span < LANE_STEP * 4 ? Math.max(4, span / 8) : LANE_STEP;
-              const midX = (x1 + x2) / 2;
-              const maxK = Math.min(30, Math.ceil(span / step) + 2);
-              let foundClean = false;
-              for (const off of alternatingOffsets(maxK, step)) {
-                const tx = midX + off;
-                if (tx < loX - 0.5 || tx > hiX + 0.5) continue;
-                if (pushCand([[x1, y1], [tx, y1], [tx, y2], [x2, y2]])) {
-                  foundClean = true;
-                  break;
+
+              let corridorCount = 0;
+              for (const other of items) {
+                if (Math.min(other.maxX, hiX) > Math.max(other.minX, loX) &&
+                    Math.min(other.maxY, it.maxY + 10) >= Math.max(other.minY, it.minY - 10)) {
+                  corridorCount++;
                 }
               }
+              const usableSpan = Math.max(14, span * 0.86);
+              const rawStep = corridorCount <= 1 ? span * 0.22 : usableSpan / Math.max(2, corridorCount);
+              const zStep = Math.min(110, Math.max(BASE_LANE_STEP, rawStep));
+              const zClear = Math.min(86, Math.max(HARD_CLEARANCE, zStep * 0.84));
+              const midX = (x1 + x2) / 2;
+
+              const zTiers = [
+                { step: zStep, clear: zClear },
+                { step: Math.max(9, zStep * 0.62), clear: Math.max(HARD_CLEARANCE, zClear * 0.62) },
+                { step: Math.max(8, zStep * 0.36), clear: Math.max(HARD_CLEARANCE, zClear * 0.36) }
+              ];
+
+              let foundClean = false;
+              for (const tier of zTiers) {
+                const maxK = Math.min(34, Math.ceil(span / tier.step) + 2);
+                for (const off of alternatingOffsets(maxK, tier.step)) {
+                  const tx = midX + off;
+                  if (tx < loX - 0.5 || tx > hiX + 0.5) continue;
+                  if (pushCand([[x1, y1], [tx, y1], [tx, y2], [x2, y2]], HARD_CLEARANCE, tier.clear)) {
+                    foundClean = true;
+                    break;
+                  }
+                }
+                if (foundClean) break;
+              }
               if (!foundClean) {
+                // Sample across the whole corridor and score by target zClear so the wire picks the widest gap
+                const scanStep = Math.max(7, Math.min(zStep * 0.25, 10));
+                const scanMaxK = Math.min(48, Math.ceil(span / scanStep) + 2);
+                for (const off of alternatingOffsets(scanMaxK, scanStep)) {
+                  const tx = midX + off;
+                  if (tx < loX - 0.5 || tx > hiX + 0.5) continue;
+                  const ev = evaluateCandidate([[x1, y1], [tx, y1], [tx, y2], [x2, y2]], wire.id, fromKey, HARD_CLEARANCE, zClear);
+                  candidates.push(ev);
+                  if (ev.hardConflicts === 0) foundClean = true;
+                }
+              }
+              if (!foundClean && candidates.every(c => c.hardConflicts > 0)) {
                 tryHorizontalSRoute();
               }
             } else if (side1 === side2) {
-              const baseOuterX = side1 === "right" ? Math.max(x1, x2) + STUB : Math.min(x1, x2) - STUB;
+              const uStep = Math.min(46, Math.max(14, Math.max(dx, dy) * 0.14));
+              const uClear = Math.min(36, Math.max(HARD_CLEARANCE, uStep * 0.82));
+              const baseOuterX = side1 === "right" ? Math.max(x1, x2) + propStub : Math.min(x1, x2) - propStub;
               for (let k = 0; k < 28; k++) {
-                const ox = baseOuterX + n1[0] * (k * LANE_STEP);
-                if (pushCand([[x1, y1], [ox, y1], [ox, y2], [x2, y2]])) break;
+                const ox = baseOuterX + n1[0] * (k * uStep);
+                if (pushCand([[x1, y1], [ox, y1], [ox, y2], [x2, y2]], HARD_CLEARANCE, uClear)) break;
               }
             } else {
               tryHorizontalSRoute();
             }
           } else if (!isH1 && !isH2) {
             function tryVerticalSRoute() {
-              const dx = Math.abs(x2 - x1);
-              const baseMidX = dx >= 48 ? (x1 + x2) / 2 : (x1 <= x2 ? x1 - 36 : x1 + 36);
-              for (let ky = 0; ky < 10; ky++) {
-                const sy = y1 + n1[1] * (STUB + ky * LANE_STEP);
-                const ey = y2 + n2[1] * (STUB + ky * LANE_STEP);
-                for (const offX of alternatingOffsets(20, LANE_STEP)) {
-                  const midX = baseMidX + offX;
-                  if (pushCand([[x1, y1], [x1, sy], [midX, sy], [midX, ey], [x2, ey], [x2, y2]])) {
-                    return true;
+              const sStep = Math.min(46, Math.max(14, Math.max(dx, itemDist * 0.5) * 0.15));
+              const sClear = Math.min(38, Math.max(HARD_CLEARANCE, sStep * 0.82));
+              const baseMidX = dx >= 48 ? (x1 + x2) / 2 : (x1 <= x2 ? x1 - Math.max(36, propStub * 1.45) : x1 + Math.max(36, propStub * 1.45));
+              const clearTiers = [
+                { step: sStep, stub: propStub, cH: desiredClearance, cV: sClear },
+                { step: Math.max(BASE_LANE_STEP, sStep * 0.58), stub: Math.max(20, propStub * 0.72), cH: Math.max(HARD_CLEARANCE, desiredClearance * 0.55), cV: Math.max(HARD_CLEARANCE, sClear * 0.55) }
+              ];
+              for (const tier of clearTiers) {
+                for (let ky = 0; ky < 10; ky++) {
+                  const sy = y1 + n1[1] * (tier.stub + ky * tier.step);
+                  const ey = y2 + n2[1] * (tier.stub + ky * tier.step);
+                  for (const offX of alternatingOffsets(18, tier.step)) {
+                    const midX = baseMidX + offX;
+                    if (pushCand([[x1, y1], [x1, sy], [midX, sy], [midX, ey], [x2, ey], [x2, y2]], tier.cH, tier.cV)) {
+                      return true;
+                    }
                   }
                 }
               }
-              for (let ksy = 0; ksy < 12; ksy++) {
-                const sy = y1 + n1[1] * (STUB + ksy * LANE_STEP);
-                for (let key = 0; key < 12; key++) {
-                  const ey = y2 + n2[1] * (STUB + key * LANE_STEP);
-                  for (const offX of alternatingOffsets(14, LANE_STEP)) {
+              const fallbackStubs = [11, 14, 17, 20, 26, 34, 42, 52, 64, 76, 88, 100, 112, 124];
+              for (const sOff of fallbackStubs) {
+                const sy = y1 + n1[1] * sOff;
+                for (const eOff of fallbackStubs) {
+                  const ey = y2 + n2[1] * eOff;
+                  for (const offX of alternatingOffsets(14, BASE_LANE_STEP)) {
                     const midX = baseMidX + offX;
-                    if (pushCand([[x1, y1], [x1, sy], [midX, sy], [midX, ey], [x2, ey], [x2, y2]])) {
+                    if (pushCand([[x1, y1], [x1, sy], [midX, sy], [midX, ey], [x2, ey], [x2, y2]], HARD_CLEARANCE, HARD_CLEARANCE)) {
                       return true;
                     }
                   }
@@ -4337,26 +4520,28 @@ output SUM, CARRY
             const forwardAligned =
               ((side1 === "bottom" && side2 === "top" && y2 >= y1) ||
                 (side1 === "top" && side2 === "bottom" && y1 >= y2)) &&
-              Math.abs(x2 - x1) < 0.5;
+              dx < 0.5;
             const forwardZ =
               (side1 === "bottom" && side2 === "top" && y2 - y1 >= MIN_STUB * 2) ||
               (side1 === "top" && side2 === "bottom" && y1 - y2 >= MIN_STUB * 2);
 
             if (forwardAligned) {
-              if (!pushCand([[x1, y1], [x1, y2]])) {
-                const by1 = y1 + n1[1] * 14;
-                const by2 = y2 + n2[1] * 14;
+              if (!pushCand([[x1, y1], [x1, y2]], HARD_CLEARANCE)) {
+                const bStep = Math.min(42, Math.max(14, dy * 0.14));
+                const bClear = Math.min(34, Math.max(HARD_CLEARANCE, bStep * 0.82));
+                const by1 = y1 + n1[1] * Math.min(34, Math.max(16, dy * 0.1));
+                const by2 = y2 + n2[1] * Math.min(34, Math.max(16, dy * 0.1));
                 const validSpan = side1 === "bottom" ? by1 <= by2 : by1 >= by2;
                 if (validSpan) {
                   let done = false;
                   for (let ky = 0; ky < 6 && !done; ky++) {
-                    const uy1 = by1 + n1[1] * (ky * LANE_STEP);
-                    const uy2 = by2 + n2[1] * (ky * LANE_STEP);
+                    const uy1 = by1 + n1[1] * (ky * BASE_LANE_STEP);
+                    const uy2 = by2 + n2[1] * (ky * BASE_LANE_STEP);
                     if (side1 === "bottom" ? uy1 > uy2 : uy1 < uy2) break;
-                    for (const off of alternatingOffsets(18, LANE_STEP)) {
+                    for (const off of alternatingOffsets(16, bStep)) {
                       if (off === 0) continue;
-                      const bx = x1 + (off < 0 ? off - 5 : off + 5);
-                      if (pushCand([[x1, y1], [x1, uy1], [bx, uy1], [bx, uy2], [x2, uy2], [x2, y2]])) {
+                      const bx = x1 + (off < 0 ? off - 4 : off + 4);
+                      if (pushCand([[x1, y1], [x1, uy1], [bx, uy1], [bx, uy2], [x2, uy2], [x2, y2]], desiredClearance, bClear)) {
                         done = true;
                         break;
                       }
@@ -4370,26 +4555,60 @@ output SUM, CARRY
               const loY = Math.min(boundA, boundB);
               const hiY = Math.max(boundA, boundB);
               const span = hiY - loY;
-              const step = span < LANE_STEP * 4 ? Math.max(4, span / 8) : LANE_STEP;
-              const midY = (y1 + y2) / 2;
-              const maxK = Math.min(30, Math.ceil(span / step) + 2);
-              let foundClean = false;
-              for (const off of alternatingOffsets(maxK, step)) {
-                const ty = midY + off;
-                if (ty < loY - 0.5 || ty > hiY + 0.5) continue;
-                if (pushCand([[x1, y1], [x1, ty], [x2, ty], [x2, y2]])) {
-                  foundClean = true;
-                  break;
+
+              let corridorCount = 0;
+              for (const other of items) {
+                if (Math.min(other.maxY, hiY) > Math.max(other.minY, loY) &&
+                    Math.min(other.maxX, it.maxX + 10) >= Math.max(other.minX, it.minX - 10)) {
+                  corridorCount++;
                 }
               }
+              const usableSpan = Math.max(14, span * 0.86);
+              const rawStep = corridorCount <= 1 ? span * 0.22 : usableSpan / Math.max(2, corridorCount);
+              const zStep = Math.min(110, Math.max(BASE_LANE_STEP, rawStep));
+              const zClear = Math.min(86, Math.max(HARD_CLEARANCE, zStep * 0.84));
+              const midY = (y1 + y2) / 2;
+
+              const zTiers = [
+                { step: zStep, clear: zClear },
+                { step: Math.max(9, zStep * 0.62), clear: Math.max(HARD_CLEARANCE, zClear * 0.62) },
+                { step: Math.max(8, zStep * 0.36), clear: Math.max(HARD_CLEARANCE, zClear * 0.36) }
+              ];
+
+              let foundClean = false;
+              for (const tier of zTiers) {
+                const maxK = Math.min(34, Math.ceil(span / tier.step) + 2);
+                for (const off of alternatingOffsets(maxK, tier.step)) {
+                  const ty = midY + off;
+                  if (ty < loY - 0.5 || ty > hiY + 0.5) continue;
+                  if (pushCand([[x1, y1], [x1, ty], [x2, ty], [x2, y2]], tier.clear, HARD_CLEARANCE)) {
+                    foundClean = true;
+                    break;
+                  }
+                }
+                if (foundClean) break;
+              }
               if (!foundClean) {
+                const scanStep = Math.max(7, Math.min(zStep * 0.25, 10));
+                const scanMaxK = Math.min(48, Math.ceil(span / scanStep) + 2);
+                for (const off of alternatingOffsets(scanMaxK, scanStep)) {
+                  const ty = midY + off;
+                  if (ty < loY - 0.5 || ty > hiY + 0.5) continue;
+                  const ev = evaluateCandidate([[x1, y1], [x1, ty], [x2, ty], [x2, y2]], wire.id, fromKey, zClear, HARD_CLEARANCE);
+                  candidates.push(ev);
+                  if (ev.hardConflicts === 0) foundClean = true;
+                }
+              }
+              if (!foundClean && candidates.every(c => c.hardConflicts > 0)) {
                 tryVerticalSRoute();
               }
             } else if (side1 === side2) {
-              const baseOuterY = side1 === "bottom" ? Math.max(y1, y2) + STUB : Math.min(y1, y2) - STUB;
+              const uStep = Math.min(46, Math.max(14, Math.max(dx, dy) * 0.14));
+              const uClear = Math.min(36, Math.max(HARD_CLEARANCE, uStep * 0.82));
+              const baseOuterY = side1 === "bottom" ? Math.max(y1, y2) + propStub : Math.min(y1, y2) - propStub;
               for (let k = 0; k < 28; k++) {
-                const oy = baseOuterY + n1[1] * (k * LANE_STEP);
-                if (pushCand([[x1, y1], [x1, oy], [x2, oy], [x2, y2]])) break;
+                const oy = baseOuterY + n1[1] * (k * uStep);
+                if (pushCand([[x1, y1], [x1, oy], [x2, oy], [x2, y2]], uClear, HARD_CLEARANCE)) break;
               }
             } else {
               tryVerticalSRoute();
@@ -4397,14 +4616,28 @@ output SUM, CARRY
           } else if (isH1 && !isH2) {
             let foundClean = false;
             if ((x2 - x1) * n1[0] >= MIN_STUB && (y1 - y2) * n2[1] >= MIN_STUB) {
-              foundClean = pushCand([[x1, y1], [x2, y1], [x2, y2]]);
+              foundClean = pushCand([[x1, y1], [x2, y1], [x2, y2]], desiredClearance);
             }
             if (!foundClean) {
               for (let kx = 0; kx < 14 && !foundClean; kx++) {
-                const sx = x1 + n1[0] * (STUB + kx * LANE_STEP);
+                const sx = x1 + n1[0] * (propStub + kx * propStep);
                 for (let ky = 0; ky < 14 && !foundClean; ky++) {
-                  const ey = y2 + n2[1] * (STUB + ky * LANE_STEP);
-                  if (pushCand([[x1, y1], [sx, y1], [sx, ey], [x2, ey], [x2, y2]])) {
+                  const ey = y2 + n2[1] * (propStub + ky * propStep);
+                  if (pushCand([[x1, y1], [sx, y1], [sx, ey], [x2, ey], [x2, y2]], desiredClearance)) {
+                    foundClean = true;
+                  }
+                }
+              }
+            }
+            if (!foundClean && candidates.every(c => c.hardConflicts > 0)) {
+              const fallbackStubs = [11, 14, 17, 20, 26, 34, 42, 52, 64, 76, 88, 100, 112, 124];
+              for (const sOff of fallbackStubs) {
+                if (foundClean) break;
+                const sx = x1 + n1[0] * sOff;
+                for (const eOff of fallbackStubs) {
+                  if (foundClean) break;
+                  const ey = y2 + n2[1] * eOff;
+                  if (pushCand([[x1, y1], [sx, y1], [sx, ey], [x2, ey], [x2, y2]], HARD_CLEARANCE)) {
                     foundClean = true;
                   }
                 }
@@ -4413,14 +4646,28 @@ output SUM, CARRY
           } else {
             let foundClean = false;
             if ((y2 - y1) * n1[1] >= MIN_STUB && (x1 - x2) * n2[0] >= MIN_STUB) {
-              foundClean = pushCand([[x1, y1], [x1, y2], [x2, y2]]);
+              foundClean = pushCand([[x1, y1], [x1, y2], [x2, y2]], desiredClearance);
             }
             if (!foundClean) {
               for (let ky = 0; ky < 14 && !foundClean; ky++) {
-                const sy = y1 + n1[1] * (STUB + ky * LANE_STEP);
+                const sy = y1 + n1[1] * (propStub + ky * propStep);
                 for (let kx = 0; kx < 14 && !foundClean; kx++) {
-                  const ex = x2 + n2[0] * (STUB + kx * LANE_STEP);
-                  if (pushCand([[x1, y1], [x1, sy], [ex, sy], [ex, y2], [x2, y2]])) {
+                  const ex = x2 + n2[0] * (propStub + kx * propStep);
+                  if (pushCand([[x1, y1], [x1, sy], [ex, sy], [ex, y2], [x2, y2]], desiredClearance)) {
+                    foundClean = true;
+                  }
+                }
+              }
+            }
+            if (!foundClean && candidates.every(c => c.hardConflicts > 0)) {
+              const fallbackStubs = [11, 14, 17, 20, 26, 34, 42, 52, 64, 76, 88, 100, 112, 124];
+              for (const sOff of fallbackStubs) {
+                if (foundClean) break;
+                const sy = y1 + n1[1] * sOff;
+                for (const eOff of fallbackStubs) {
+                  if (foundClean) break;
+                  const ex = x2 + n2[0] * eOff;
+                  if (pushCand([[x1, y1], [x1, sy], [ex, sy], [ex, y2], [x2, y2]], HARD_CLEARANCE)) {
                     foundClean = true;
                   }
                 }
@@ -4451,7 +4698,24 @@ output SUM, CARRY
         return pts.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt[0]} ${pt[1]}`).join(" ");
       }
 
+      function computeCurvedWireControlPoints(x1, y1, x2, y2, side1 = "right", side2 = "left") {
+        const n1 = sideNormal(side1);
+        const n2 = sideNormal(side2);
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const offset = Math.min(180, Math.max(36, dist * 0.42));
+        return {
+          cx1: x1 + n1[0] * offset,
+          cy1: y1 + n1[1] * offset,
+          cx2: x2 + n2[0] * offset,
+          cy2: y2 + n2[1] * offset
+        };
+      }
+
       function makeWirePath(x1, y1, x2, y2, side1 = "right", side2 = "left") {
+        if (!state.orthogonalWires) {
+          const { cx1, cy1, cx2, cy2 } = computeCurvedWireControlPoints(x1, y1, x2, y2, side1, side2);
+          return `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+        }
         const pts = computeOrthogonalPoints(x1, y1, x2, y2, side1, side2);
         return pointsToSvgPath(pts);
       }
@@ -4785,14 +5049,14 @@ output SUM, CARRY
       function renderWiresOnly() {
         const detail = computeDetailHighlight();
         const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
-        const routedWires = routeAllOrthogonalWires(state.wires, nodeMap, 0, 0);
+        const routedWires = state.orthogonalWires ? routeAllOrthogonalWires(state.wires, nodeMap, 0, 0) : null;
 
         wiresGroup.innerHTML = "";
         for (const w of state.wires) {
           const fromNode = nodeMap.get(w.fromNodeId);
           const toNode = nodeMap.get(w.toNodeId);
           if (!fromNode || !toNode) continue;
-          const pts = routedWires.get(w.id);
+          const pts = routedWires ? routedWires.get(w.id) : null;
           let d;
           if (pts && pts.length >= 2) {
             d = pointsToSvgPath(pts);
@@ -9594,26 +9858,37 @@ output SUM, CARRY
         const ox = -minX + pad;
         const oy = -minY + pad;
         const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
-        const routedWires = routeAllOrthogonalWires(state.wires, nodeMap, ox, oy);
+        const routedWires = state.orthogonalWires ? routeAllOrthogonalWires(state.wires, nodeMap, ox, oy) : null;
 
         for (const wire of state.wires) {
           const fromNode = nodeMap.get(wire.fromNodeId);
           const toNode = nodeMap.get(wire.toNodeId);
           if (!fromNode || !toNode) continue;
-          let pts = routedWires.get(wire.id);
-          if (!pts || pts.length < 2) {
-            const p1 = getPinPosition(fromNode, "out", wire.fromPin);
-            const p2 = getPinPosition(toNode, "in", wire.toPin);
-            pts = computeOrthogonalPoints(p1.x + ox, p1.y + oy, p2.x + ox, p2.y + oy, p1.side, p2.side);
-          }
           const isOn = !!(fromNode.outputs && fromNode.outputs[wire.fromPin]);
 
           ctx.beginPath();
-          pts.forEach((pt, idx) => {
-            if (idx === 0) ctx.moveTo(pt[0], pt[1]);
-            else ctx.lineTo(pt[0], pt[1]);
-          });
-          ctx.lineJoin = "miter";
+          if (state.orthogonalWires) {
+            let pts = routedWires.get(wire.id);
+            if (!pts || pts.length < 2) {
+              const p1 = getPinPosition(fromNode, "out", wire.fromPin);
+              const p2 = getPinPosition(toNode, "in", wire.toPin);
+              pts = computeOrthogonalPoints(p1.x + ox, p1.y + oy, p2.x + ox, p2.y + oy, p1.side, p2.side);
+            }
+            pts.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+              else ctx.lineTo(pt[0], pt[1]);
+            });
+            ctx.lineJoin = "miter";
+          } else {
+            const p1 = getPinPosition(fromNode, "out", wire.fromPin);
+            const p2 = getPinPosition(toNode, "in", wire.toPin);
+            const x1 = p1.x + ox, y1 = p1.y + oy;
+            const x2 = p2.x + ox, y2 = p2.y + oy;
+            const { cx1, cy1, cx2, cy2 } = computeCurvedWireControlPoints(x1, y1, x2, y2, p1.side, p2.side);
+            ctx.moveTo(x1, y1);
+            ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x2, y2);
+            ctx.lineCap = "round";
+          }
           ctx.strokeStyle = isOn ? "#0066CC" : "#AEAEB2";
           ctx.lineWidth = isOn ? 2.8 : 2.2;
           ctx.stroke();
@@ -9782,6 +10057,37 @@ output SUM, CARRY
       });
       closeHelpModalBtn.addEventListener("click", () => helpModal.classList.remove("visible"));
       closeHelpFooterBtn.addEventListener("click", () => helpModal.classList.remove("visible"));
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.orthogonalWires === "boolean") {
+              state.orthogonalWires = parsed.orthogonalWires;
+            }
+          }
+        } catch (_) {}
+        straightWireToggle.checked = !!state.orthogonalWires;
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({ orthogonalWires: !!state.orthogonalWires }));
+        } catch (_) {}
+      }
+
+      settingsBtn.addEventListener("click", () => {
+        topMenuPopover.classList.remove("visible");
+        straightWireToggle.checked = !!state.orthogonalWires;
+        settingsModal.classList.add("visible");
+      });
+      closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("visible"));
+      straightWireToggle.addEventListener("change", () => {
+        state.orthogonalWires = straightWireToggle.checked;
+        saveSettings();
+        renderWiresOnly();
+      });
 
       // Custom HDL Parser & Generator
       function splitTopLevelCommas(str) {
@@ -11018,7 +11324,7 @@ output SUM, CARRY
         copyToClipboard(HDL_MANUAL_MD, hdlManualCopyStatus, "マニュアル（Markdown）をコピーしました。");
       });
 
-      [truthTableModal, moduleModal, hdlModal, iosInstallModal, helpModal, confirmModal, qrModal, imageSaveModal, jsonIoModal, customPresetModal].forEach(backdrop => {
+      [truthTableModal, moduleModal, hdlModal, iosInstallModal, helpModal, confirmModal, qrModal, imageSaveModal, jsonIoModal, customPresetModal, settingsModal].forEach(backdrop => {
         backdrop.addEventListener("click", e => {
           if (e.target === backdrop) {
             if (backdrop === moduleModal) {
@@ -11041,6 +11347,7 @@ output SUM, CARRY
         imageSaveModal.classList.remove("visible");
         jsonIoModal.classList.remove("visible");
         customPresetModal.classList.remove("visible");
+        settingsModal.classList.remove("visible");
         hideRenamePopover();
         hideClockConfigPopover();
       }
@@ -11438,6 +11745,7 @@ output SUM, CARRY
       });
 
       function initApp() {
+        loadSettings();
         renderCustomPresetUI();
         const shared = parseCircuitFromUrlHash();
         if (shared) {
